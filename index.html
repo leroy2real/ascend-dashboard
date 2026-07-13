@@ -679,14 +679,9 @@ create policy "own row" on dashboard_state
         <button class="btn" onclick="document.getElementById('importFile').click()">Import</button>
       </div>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importState(this)">
-      <button class="btn full danger" style="margin-top:8px" onclick="resetAll()">Reset everything</button>
+      <button class="btn full danger" style="margin-top:8px" onclick="resetAll()">Reset everything (device + cloud)</button>
     </div>
 
-    <div class="eyebrow">Developer</div>
-    <div class="card">
-      <div class="muted">Testing tools — ignore these once the grind gets serious.</div>
-      <div class="btnrow"><button class="btn" onclick="god(1000,1000)">+1k XP / 🪙</button><button class="btn white" onclick="god(10000,10000)">GOD MODE +10k</button></div>
-    </div>
   </div>
 
   <!-- LOGIN -->
@@ -1334,7 +1329,29 @@ function importState(inp){
   r.onload=()=>{try{S=Object.assign(defaultState(),JSON.parse(r.result));save();location.reload()}catch(e){toast("Invalid file")}};
   r.readAsText(f);inp.value="";
 }
-function resetAll(){if(confirm("Wipe everything? This can't be undone."))if(confirm("Really? XP, coins, photos — all gone.")){store.del("ascend_state");store.del("ascend_session");location.reload()}}
+async function resetAll(){
+  if(!confirm("Wipe EVERYTHING? Local data, vault media, AND the cloud copy. This can't be undone."))return;
+  if(!confirm("Really sure? XP, coins, history, photos, vault — all gone, on every synced device."))return;
+  toast("Wiping…");
+  // 1. overwrite the cloud copy with a fresh state while still signed in,
+  //    so it can't resurrect on next sign-in or from another device
+  try{
+    if(session&&await refreshSession()){
+      const {url,key}=sb();
+      const fresh=defaultState();fresh._savedAt=Date.now();
+      await fetch(`${url}/rest/v1/dashboard_state`,{method:"POST",
+        headers:{apikey:key,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
+        body:JSON.stringify([{user_id:session.user_id,state:fresh,updated_at:new Date().toISOString()}])});
+    }
+  }catch(e){}
+  // 2. wipe vault media database
+  try{if(MDB.db){MDB.db.close();MDB.db=null}}catch(e){}
+  try{indexedDB.deleteDatabase("ascend_media")}catch(e){}
+  // 3. wipe local state + session, stop pending sync pushes
+  clearTimeout(pushT);
+  store.del("ascend_state");store.del("ascend_session");
+  location.reload();
+}
 
 /* ================= supabase auth + sync (REST, no SDK) ================= */
 let session=(()=>{try{return JSON.parse(store.get("ascend_session"))}catch(e){return null}})();
@@ -1504,7 +1521,6 @@ function loadChartLib(cb){
   s.onload=()=>{chartLoading=false;cb()};
   document.head.appendChild(s);
 }
-function god(x,c){awardXP(x);awardCoins(c);save();toast("🕹 +"+fmtN(x)+" XP · +"+fmtN(c)+" 🪙")}
 
 /* ================= v4: streak banner, reminders ================= */
 function renderStreakBanner(){

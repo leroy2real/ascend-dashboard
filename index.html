@@ -216,6 +216,25 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
 #tlDate{font-weight:800;letter-spacing:.25em}
 #tlTrack{width:70%;max-width:340px;height:6px;border-radius:99px;background:var(--s2);overflow:hidden}
 #tlTrack i{display:block;height:100%;background:var(--gym);transition:width .4s linear}
+
+/* ---------- v3: folders, lightbox, in-app browser ---------- */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--bd2);background:var(--s2);color:var(--tx2);border-radius:99px;padding:7px 14px;font-family:inherit;font-size:11px;letter-spacing:.08em;cursor:pointer}
+.chip.on{background:#fff;color:#000;border-color:#fff;font-weight:800}
+.chip.add{color:var(--gold);border-style:dashed}
+.chip i{font-style:normal;margin-left:4px;opacity:.6}
+#vaultGrid video{width:100%;height:100%;object-fit:cover;filter:blur(22px) brightness(.5);transition:filter .5s}
+#vaultGrid.open video{filter:none}
+.vbadge{position:absolute;bottom:6px;right:6px;z-index:3;font-size:11px;background:rgba(0,0,0,.65);border-radius:6px;padding:2px 6px}
+#lightbox{position:fixed;inset:0;z-index:220;background:rgba(0,0,0,.96);display:none;align-items:center;justify-content:center}
+#lbContent{display:flex;align-items:center;justify-content:center}
+#lightbox img,#lightbox video{max-width:94vw;max-height:82vh;border-radius:14px;animation:slideIn .25s ease}
+#lbClose{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;width:40px;height:40px;border-radius:50%;border:1px solid var(--bd2);background:var(--s1);color:#fff;font-size:16px;cursor:pointer;z-index:2}
+#webOverlay{position:fixed;inset:0;z-index:215;background:#000;display:none;flex-direction:column}
+#webOverlay .wtop{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--bd);background:var(--s1)}
+#webOverlay .wtop b{color:var(--gold);font-size:15px;min-width:52px}
+#webOverlay .wtop .tiny{flex:1}
+#webFrame{flex:1;border:0;width:100%;background:#0a0a0a}
 </style>
 </head>
 <body>
@@ -364,14 +383,15 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
     <div class="card">
       <div class="row"><div><b id="vaultState">Locked</b><div class="muted" id="vaultTimer">Spend coins to unlock for 10 minutes.</div></div><button class="btn white" id="vaultUnlockBtn" onclick="unlockVault()">🔓 100 🪙</button></div>
     </div>
-    <button class="btn full ghost" style="margin-top:10px" onclick="document.getElementById('vaultFile').click()">＋ Add hidden picture</button>
-    <input type="file" id="vaultFile" accept="image/*" style="display:none" onchange="addVaultPhoto(this)">
+    <div class="chips" id="folderChips"></div>
+    <button class="btn full ghost" style="margin-top:10px" onclick="document.getElementById('vaultFile').click()">＋ Add picture / video</button>
+    <input type="file" id="vaultFile" accept="image/*,video/*" style="display:none" onchange="addVaultMedia(this)">
     <div id="vaultGrid"></div>
     <div class="eyebrow">Social passes</div>
     <div class="card"><div class="row"><div><b>📸 Instagram · 30 min</b><div class="muted">Opens in a tab, auto-closes when the pass ends.</div></div><button class="btn white" onclick="buyPass('instagram')">150 🪙</button></div></div>
     <div class="card"><div class="row"><div><b>🎵 TikTok · 30 min</b><div class="muted">Same deal — the timer runs here in the app.</div></div><button class="btn white" onclick="buyPass('tiktok')">150 🪙</button></div></div>
-    <div class="card" id="passActive" hidden><div class="row"><div><b>⏳ Pass active</b><div class="muted">Re-locks in <span id="passLeft">30:00</span></div></div><button class="btn danger" onclick="endPass()">End now</button></div></div>
-    <div class="tiny" style="margin-top:8px">Auto-close works when the tab was opened from here and ASCEND stays open. On iPhone the timer keeps you honest — close it yourself when it hits zero.</div>
+    <div class="card" id="passActive" hidden><div class="row"><div><b>⏳ Pass active</b><div class="muted">Re-locks in <span id="passLeft">30:00</span></div></div><span style="display:flex;gap:8px"><button class="btn" onclick="openWebOverlay(S.passUrl)">Resume</button><button class="btn danger" onclick="endPass()">End</button></span></div></div>
+    <div class="tiny" style="margin-top:8px">Passes open inside ASCEND with the countdown on top. If Instagram/TikTok refuse to render in the frame (they sometimes block embedding), hit "Tab ↗" — the timer keeps running and auto-closes the tab at zero.</div>
     <div class="eyebrow">Custom rewards</div>
     <div class="card"><div id="customList"></div>
       <div class="btnrow"><input id="ciName" placeholder="Reward name" style="margin-top:0"><input id="ciCost" type="number" placeholder="Cost" style="margin-top:0;max-width:90px"><button class="btn" onclick="addShopItem()">Add</button></div>
@@ -433,6 +453,12 @@ create policy "own row" on dashboard_state
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importState(this)">
       <button class="btn full danger" style="margin-top:8px" onclick="resetAll()">Reset everything</button>
     </div>
+
+    <div class="eyebrow">Developer</div>
+    <div class="card">
+      <div class="muted">Testing tools — ignore these once the grind gets serious.</div>
+      <div class="btnrow"><button class="btn" onclick="god(1000,1000)">+1k XP / 🪙</button><button class="btn white" onclick="god(10000,10000)">GOD MODE +10k</button></div>
+    </div>
   </div>
 
   <!-- LOGIN -->
@@ -458,6 +484,13 @@ create policy "own row" on dashboard_state
     <button data-s="vault" onclick="show('vault')"><span class="ni">🛍️</span>Shop</button>
     <button data-s="settings" onclick="show('settings')"><span class="ni">⚙︎</span>Settings</button>
   </div>
+
+  <div id="webOverlay">
+    <div class="wtop"><b id="wTimer">30:00</b><span class="tiny">Blank frame? The platform blocks embedding — use Tab ↗ (timer still auto-closes it).</span><button class="btn" style="padding:8px 12px" onclick="passTab()">Tab ↗</button><button class="btn danger" style="padding:8px 12px" onclick="endPass()">End</button></div>
+    <iframe id="webFrame" src="about:blank" allow="autoplay; encrypted-media"></iframe>
+  </div>
+
+  <div id="lightbox" onclick="closeLightbox()"><button id="lbClose" onclick="closeLightbox()">✕</button><div id="lbContent" onclick="event.stopPropagation()"></div></div>
 
   <div id="tlOverlay" onclick="stopTimelapse()"><img id="tlImg"><div id="tlDate"></div><div id="tlTrack"><i id="tlFill2"></i></div></div>
 
@@ -529,7 +562,7 @@ function defaultState(){return{
   tasks:{gym:{},video:{},call:{}},  // day->true
   gymPhotos:[],                     // {d,src}
   fap:{start:null,creditedXP:0,creditedCoins:0,best:0,history:[]}, // history: {start,end,hours}
-  vault:{photos:[],cost:100,openUntil:0},passUntil:0,shopItems:[],
+  vault:{photos:[],folders:["General"],cur:"General",cost:100,openUntil:0},passUntil:0,passUrl:"",shopItems:[],
   roster:null,rosterLeague:-1,
   settings:{ytKey:"",channels:"",sbUrl:"",sbKey:"",skippedLogin:false}
 }}
@@ -672,7 +705,7 @@ function addWater(ml,ev){
 const T_META={gym:{on:"Completed",off:"Not completed",xp:50,coins:20,icon:"🏋️"},video:{on:"Uploaded",off:"Not uploaded",xp:50,coins:20,icon:"🎬"},call:{on:"Called ❤",off:"Not completed",xp:50,coins:20,icon:"📞"}};
 function toggleTask(t){
   const d=dayKey(),m=T_META[t];
-  if(S.tasks[t][d]){delete S.tasks[t][d];awardXP(-m.xp);awardCoins(-m.coins);toast("Undone")}
+  if(S.tasks[t][d]){delete S.tasks[t][d];awardXP(-m.xp);awardCoins(-m.coins);toast("↩ Reversed — "+m.xp+" XP · "+m.coins+" 🪙 withdrawn")}
   else{S.tasks[t][d]=true;awardXP(m.xp);awardCoins(m.coins);toast(`${m.icon} +${m.xp} XP · +${m.coins} 🪙`)}
   const b=$(t+"Toggle");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
   save();renderToggle(t);renderHome();
@@ -773,8 +806,10 @@ async function loadChannels(force){
 const GRID={color:"#1a1a22"},TICKS={color:"#8b8b96",font:{family:"ui-monospace,monospace",size:10}};
 function lastDays(n){return[...Array(n)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-(n-1-i));return dayKey(x)})}
 function renderAnalytics(){
-  charts.forEach(c=>c.destroy());charts=[];
+  charts.forEach(c=>{try{c.destroy()}catch(e){}});charts=[];
   snapshot();
+  const hasChart=typeof Chart!=="undefined";
+  if(!hasChart)loadChartLib(()=>{if($("scr-analytics").classList.contains("active"))renderAnalytics()});
   const d30=lastDays(30),d14=lastDays(14);
   const hist=k=>S.history[k]||null;
   // stat cards
@@ -783,7 +818,7 @@ function renderAnalytics(){
   d30.forEach(k=>{const g=!!S.tasks.gym[k],v=!!S.tasks.video[k],c=!!S.tasks.call[k],w=(S.water.log[k]||0)>=S.water.goal;
     const n=[g,v,c,w].filter(Boolean).length;doneCt+=n;possible+=4;if(n===4)perfect++});
   countUp($("anPerfect"),perfect);countUp($("anRate"),Math.round(doneCt/possible*100),"%");
-  const mk=(id,cfg)=>{charts.push(new Chart($(id),cfg))};
+  const mk=(id,cfg)=>{if(!hasChart)return;try{charts.push(new Chart($(id),cfg))}catch(e){console.error(id,e)}};
   const labels30=d30.map(k=>k.slice(5));
   // XP line
   let lastVal=0;const xpData=d30.map(k=>{const h=hist(k);if(h)lastVal=h.xp;return lastVal});
@@ -842,25 +877,61 @@ function renderVault(){
   const tick=()=>{
     const open=Date.now()<S.vault.openUntil;
     $("vaultGrid").classList.toggle("open",open);
+    document.querySelectorAll("#vaultGrid").forEach(g=>g.classList.toggle("open",open));
     $("vaultState").textContent=open?"Unlocked":"Locked";
     $("vaultTimer").textContent=open?"Re-locks in "+Math.ceil((S.vault.openUntil-Date.now())/60000)+" min":"Spend coins to unlock for 10 minutes.";
     $("vaultUnlockBtn").disabled=open;
   };
   tick();vaultInt=setInterval(tick,5000);
-  $("vaultGrid").innerHTML=S.vault.photos.map((p,i)=>`<div class="vitem"><button class="vdel" onclick="delVaultPhoto(${i})">✕</button><img src="${p}"><div class="lock">🔒</div></div>`).join("");
-  $("vaultGrid").classList.toggle("open",Date.now()<S.vault.openUntil);
+  renderFolders();renderVaultGrid();
   renderPass();renderShopItems();
 }
 function unlockVault(){
   if(S.coins<S.vault.cost){toast("Not enough coins — grind more");return}
   awardCoins(-S.vault.cost);S.vault.openUntil=Date.now()+10*60*1000;save();renderVault();toast("🔓 Pictures unlocked for 10 min");
 }
-function addVaultPhoto(inp){
-  if(!inp.files[0])return;
-  fileToJpeg(inp.files[0],700,.65,src=>{S.vault.photos.push(src);save();renderVault()});
+function addVaultMedia(inp){
+  const f=inp.files[0];if(!f)return;
+  if(f.type.startsWith("video")){
+    if(f.size>4.5*1024*1024){toast("Video too big — keep under ~4 MB");inp.value="";return}
+    const r=new FileReader();
+    r.onload=()=>{S.vault.photos.push({src:r.result,type:"vid",folder:S.vault.cur});save();renderVaultGrid();toast("🎞 Added")};
+    r.readAsDataURL(f);
+  }else{
+    fileToJpeg(f,700,.65,src=>{S.vault.photos.push({src,type:"img",folder:S.vault.cur});save();renderVaultGrid();toast("🖼 Added")});
+  }
   inp.value="";
 }
-function delVaultPhoto(i){S.vault.photos.splice(i,1);save();renderVault()}
+function delVaultItem(i){S.vault.photos.splice(i,1);save();renderVaultGrid()}
+function addFolder(){let n=prompt("Folder name:");if(!n)return;n=n.replace(/['"<>]/g,"").trim();
+  if(!n||S.vault.folders.includes(n))return;
+  S.vault.folders.push(n);S.vault.cur=n;save();renderFolders();renderVaultGrid()}
+function selectFolder(f){S.vault.cur=f;save();renderFolders();renderVaultGrid()}
+function delFolder(f){if(f==="General")return;
+  S.vault.photos.forEach(p=>{if(p.folder===f)p.folder="General"});
+  S.vault.folders=S.vault.folders.filter(x=>x!==f);
+  if(S.vault.cur===f)S.vault.cur="General";
+  save();renderFolders();renderVaultGrid();toast("Folder removed — items moved to General")}
+function renderFolders(){
+  $("folderChips").innerHTML=S.vault.folders.map(f=>
+    `<button class="chip ${f===S.vault.cur?"on":""}" onclick="selectFolder('${f}')">${f}${f!=="General"?` <i onclick="event.stopPropagation();delFolder('${f}')">✕</i>`:""}</button>`).join("")
+    +`<button class="chip add" onclick="addFolder()">＋ folder</button>`;
+}
+function renderVaultGrid(){
+  const open=Date.now()<S.vault.openUntil;
+  const items=S.vault.photos.map((p,i)=>({p,i})).filter(x=>x.p.folder===S.vault.cur);
+  $("vaultGrid").innerHTML=items.length?items.map(({p,i})=>
+    `<div class="vitem" onclick="openMedia(${i})"><button class="vdel" onclick="event.stopPropagation();delVaultItem(${i})">✕</button>${p.type==="vid"?`<video src="${p.src}" muted playsinline></video><div class="vbadge">▶</div>`:`<img src="${p.src}">`}<div class="lock">🔒</div></div>`).join("")
+    :'<div class="muted" style="grid-column:1/-1;padding:10px 0">Nothing in this folder yet.</div>';
+  $("vaultGrid").classList.toggle("open",open);
+}
+function openMedia(i){
+  if(Date.now()>=S.vault.openUntil){toast("🔒 Unlock first");return}
+  const p=S.vault.photos[i];
+  $("lbContent").innerHTML=p.type==="vid"?`<video src="${p.src}" controls autoplay playsinline></video>`:`<img src="${p.src}">`;
+  $("lightbox").style.display="flex";
+}
+function closeLightbox(){$("lbContent").innerHTML="";$("lightbox").style.display="none"}
 
 /* ================= settings ================= */
 function renderSettings(){
@@ -963,24 +1034,30 @@ function openProfile(i){
 function closeProfile(){$("pmodal").classList.remove("open")}
 
 let passWin=null,passInt=null;
+function openWebOverlay(url){if(!url)return;$("webFrame").src=url;$("webOverlay").style.display="flex"}
+function closeWebOverlay(){$("webOverlay").style.display="none";$("webFrame").src="about:blank"}
+function passTab(){try{passWin=window.open(S.passUrl,"ascendPass")}catch(e){}}
 function buyPass(p){
   const cost=150;
   if(S.coins<cost){toast("Not enough coins — grind more");return}
-  awardCoins(-cost);S.passUntil=Date.now()+30*60*1000;save();
-  passWin=window.open(p==="instagram"?"https://www.instagram.com":"https://www.tiktok.com","ascendPass");
-  renderPass();toast("⏳ 30 min pass active");
+  awardCoins(-cost);
+  S.passUntil=Date.now()+30*60*1000;
+  S.passUrl=p==="instagram"?"https://www.instagram.com":"https://www.tiktok.com";
+  save();openWebOverlay(S.passUrl);renderPass();toast("⏳ 30 min pass active");
 }
-function endPass(){S.passUntil=0;save();try{if(passWin)passWin.close()}catch(e){}renderPass();toast("🔒 Locked again")}
+function endPass(){S.passUntil=0;save();try{if(passWin)passWin.close()}catch(e){}closeWebOverlay();renderPass();toast("🔒 Locked again")}
 function renderPass(){
   clearInterval(passInt);
   const el=$("passActive");if(!el)return;
   const tick=()=>{
     const left=(S.passUntil||0)-Date.now();
     if(left<=0){el.hidden=true;
-      if(S.passUntil){S.passUntil=0;save();try{if(passWin)passWin.close()}catch(e){}toast("🔒 Social pass expired")}
+      if(S.passUntil){S.passUntil=0;save();try{if(passWin)passWin.close()}catch(e){}closeWebOverlay();toast("🔒 Social pass expired")}
       return}
     el.hidden=false;
-    $("passLeft").textContent=Math.floor(left/60000)+":"+String(Math.floor(left/1000%60)).padStart(2,"0");
+    const fmt=Math.floor(left/60000)+":"+String(Math.floor(left/1000%60)).padStart(2,"0");
+    $("passLeft").textContent=fmt;
+    const w=$("wTimer");if(w)w.textContent=fmt;
   };
   tick();passInt=setInterval(tick,1000);
 }
@@ -1025,9 +1102,29 @@ function confettiBurst(){
     document.body.appendChild(s);setTimeout(()=>s.remove(),2800)}
 }
 
+function countUp(el,val,suffix){
+  const st=performance.now();
+  const step=t=>{const p=Math.min(1,(t-st)/700);
+    el.textContent=fmtN(Math.round(val*(1-Math.pow(1-p,3))))+(suffix||"");
+    if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+let chartLoading=false;
+function loadChartLib(cb){
+  if(chartLoading)return;chartLoading=true;
+  const s=document.createElement("script");
+  s.src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js";
+  s.onload=()=>{chartLoading=false;cb()};
+  document.head.appendChild(s);
+}
+function god(x,c){awardXP(x);awardCoins(c);save();toast("🕹 +"+fmtN(x)+" XP · +"+fmtN(c)+" 🪙")}
+
 /* ================= boot ================= */
 (async function boot(){
   if(S.roster&&S.roster[0]&&S.roster[0].p===undefined)S.roster=null;
+  if(S.vault.photos.length&&typeof S.vault.photos[0]==="string")S.vault.photos=S.vault.photos.map(src=>({src,type:"img",folder:"General"}));
+  if(!S.vault.folders)S.vault.folders=["General"];
+  if(!S.vault.cur||!S.vault.folders.includes(S.vault.cur))S.vault.cur="General";
   buildRoster(false);
   ensureDaily();
   snapshot();

@@ -405,6 +405,7 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
     <div class="eyebrow">Account & sync</div>
     <div class="card">
       <div class="row"><span class="muted" id="acctStatus">Offline mode</span><button class="btn ghost" id="acctBtn" onclick="acctAction()">Sign in</button></div>
+      <div class="tiny" id="acctExtra" style="margin-top:6px;user-select:all;word-break:break-all"></div>
       <div class="tiny" style="margin-top:8px">State auto-syncs to Supabase a few seconds after every change and pulls on launch.</div>
     </div>
 
@@ -941,6 +942,7 @@ function renderSettings(){
   $("setSbUrl").value=S.settings.sbUrl;$("setSbKey").value=S.settings.sbKey;
   $("acctStatus").textContent=session?("Signed in · "+(session.email||"")):"Offline mode";
   $("acctBtn").textContent=session?"Sign out":"Sign in";
+  $("acctExtra").textContent=session?("User ID: "+session.user_id):"";
 }
 function saveEconomy(){S.xp=Math.max(0,+$("setXP").value||0);S.coins=Math.max(0,+$("setCoins").value||0);S.vault.cost=Math.max(0,+$("setVaultCost").value||100);buildRoster(true);save();renderTop();toast("Economy saved")}
 function saveWaterGoal(){S.water.goal=Math.max(100,+$("setWaterGoal").value||2500);save();toast("Water goal saved")}

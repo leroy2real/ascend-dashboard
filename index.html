@@ -235,6 +235,59 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
 #webOverlay .wtop b{color:var(--gold);font-size:15px;min-width:52px}
 #webOverlay .wtop .tiny{flex:1}
 #webFrame{flex:1;border:0;width:100%;background:#0a0a0a}
+
+/* ---------- v4: banners, recap, rival, body chart ---------- */
+.banner{border-color:#7c2d12;background:linear-gradient(90deg,rgba(251,146,60,.12),transparent)}
+.banner b{color:#fb923c}
+.banner .btnrow{margin-top:10px}
+.rival-row{display:flex;align-items:center;gap:12px}
+.rival-row .pav{width:44px;height:44px}
+.rival-gap{font-weight:800;font-size:16px}
+.rival-gap.ahead{color:#4ade80}
+.rival-gap.behind{color:#f87171}
+#chBody{width:100%}
+
+/* ---------- v5: quests, achievements, calendar, custom tasks ---------- */
+.achgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.achb{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:10px 4px;text-align:center;transition:transform .15s}
+.achb .ai{font-size:22px}
+.achb .an{font-size:8.5px;letter-spacing:.08em;margin-top:4px;color:var(--tx2);text-transform:uppercase;line-height:1.3}
+.achb.lock{opacity:.35;filter:grayscale(1)}
+.achb.unlocked{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.calc{aspect-ratio:1;border-radius:8px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--tx2);cursor:pointer;border:1px solid transparent;transition:transform .1s}
+.calc:active{transform:scale(.9)}
+.calc.sel{border-color:#fff;color:#fff}
+.calc.blank{background:transparent;cursor:default}
+.calc.today{border-color:var(--bd2)}
+.caldow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
+.caldow span{text-align:center;font-size:9px;letter-spacing:.1em;color:var(--tx3)}
+.qrow{padding:10px 0;border-bottom:1px solid var(--bd)}
+.qrow:last-child{border-bottom:0}
+.ctrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.ctrow:last-child{border-bottom:0}
+.ctrow .cticon{font-size:18px;width:28px;text-align:center}
+.ctrow .ctname{flex:1}
+.ctcheck{width:24px;height:24px;border-radius:50%;border:2px solid var(--bd2);display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .2s}
+.ctrow.on .ctcheck{background:#fff;border-color:#fff;color:#000;font-weight:800}
+
+/* ---------- v6: daily standing ---------- */
+#ringWrap{display:flex;justify-content:center;margin:18px 0 6px;position:relative}
+#ringPct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#ringPct b{font-size:38px}
+#standVerdict{text-align:center;font-weight:800;letter-spacing:.2em;text-transform:uppercase;margin:10px 0 2px;font-size:14px}
+#standSub{text-align:center;color:var(--tx2);font-size:12px;margin-bottom:6px}
+.crowd{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;font-size:19px;text-align:center;margin-top:12px}
+.cfig{opacity:0;transform:translateY(10px) scale(.7);transition:opacity .35s ease,transform .35s cubic-bezier(.2,1.4,.4,1)}
+.cfig.in{opacity:1;transform:none}
+.cfig.below{filter:grayscale(1) brightness(.32)}
+.cfig.above{filter:grayscale(1) brightness(.75)}
+.cfig.me{filter:none;position:relative;animation:mepulse 1.8s ease-in-out infinite;text-shadow:0 0 18px #fbbf24,0 0 34px #fb923c}
+@keyframes mepulse{50%{transform:scale(1.25)}}
+.improve-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #14532d;color:#4ade80;border-radius:99px;padding:7px 12px;font-size:12px;margin:4px 4px 0 0;opacity:0;transform:translateY(6px);transition:all .4s}
+.improve-chip.in{opacity:1;transform:none}
+.standstat{opacity:0;transform:translateX(-8px);transition:all .45s}
+.standstat.in{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -253,7 +306,9 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
     <div class="card" style="margin-top:14px">
       <div class="row"><span class="tiny">Level <span id="lvlNum">1</span> · <span id="xpVal">0</span> XP</span><span class="tiny" id="xpToNext"></span></div>
       <div class="xpwrap"><div class="xpbar"><i id="xpFill" style="width:0%"></i></div></div>
+      <div class="tiny" id="comboChip" style="margin-top:8px"></div>
     </div>
+    <div class="card banner" id="streakBanner" style="display:none"></div>
     <div id="orbit">
       <div class="tbtn tb-water" onclick="show('water')"><span class="ic">💧</span><span class="lb">Water</span></div>
       <div class="tbtn tb-gym" id="hb-gym" onclick="show('gym')"><span class="ic">🏋️</span><span class="lb">Gym</span></div>
@@ -262,9 +317,18 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
       <div class="tbtn tb-fap" id="hb-fap" onclick="show('fap')"><span class="ic">⛓️</span><span class="lb">Fap</span></div>
       <div id="centerBtn" onclick="show('analytics')"><span class="ic">📊</span><span class="lb">ANALYTICS</span></div>
     </div>
+    <div class="card" id="customTasksCard" style="display:none">
+      <span class="tiny">Custom tasks</span>
+      <div id="customTasks"></div>
+    </div>
+    <div class="card" id="questCard">
+      <div class="row"><span class="tiny">Weekly quests</span><span class="tiny">resets Monday</span></div>
+      <div id="questList"></div>
+    </div>
     <div class="card">
       <div class="row"><span class="tiny">Today</span><span class="tiny" id="todayDate"></span></div>
       <div id="todayList" style="margin-top:8px;font-size:12px;color:var(--tx2)"></div>
+      <button class="btn full ghost" style="margin-top:12px" onclick="show('standing')">🧍 Daily Standing — see where you rank today</button>
     </div>
   </div>
 
@@ -299,6 +363,15 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
     <button class="btn full ghost" style="margin-top:8px" onclick="playTimelapse()">▶ Play transformation timelapse</button>
     <div id="compare"></div>
     <div id="gymGrid"></div>
+    <div class="eyebrow">Body tracking</div>
+    <div class="card">
+      <div class="btnrow" style="margin-top:0">
+        <input type="number" id="bwInput" placeholder="Weight (kg)" step="0.1" style="margin-top:0">
+        <button class="btn white" onclick="addBodyLog()">Log</button>
+      </div>
+      <div class="chartcard" style="margin-top:10px;padding:10px"><canvas id="chBody" height="140"></canvas></div>
+      <div class="row" style="margin-top:8px"><span class="muted">Change (30d)</span><b id="bwChange">—</b></div>
+    </div>
   </div>
 
   <!-- VIDEO -->
@@ -343,6 +416,7 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
   <!-- ANALYTICS -->
   <div class="screen" id="scr-analytics">
     <div class="phead"><button class="back" onclick="show('home')">‹</button><span class="dot" style="background:#fff"></span><h1>Analytics</h1></div>
+    <div class="btnrow" style="margin-top:10px"><button class="btn ghost" onclick="show('recap')">📅 Recap</button><button class="btn ghost" onclick="show('calendar')">🗓 Calendar</button><button class="btn ghost" onclick="show('standing')">🧍 Today</button></div>
     <div class="statgrid" style="margin-top:12px">
       <div class="stat"><span class="tiny">Total XP</span><b id="anXP">0</b></div>
       <div class="stat"><span class="tiny">Coins</span><b id="anCoins" style="color:var(--gold)">0</b></div>
@@ -350,6 +424,7 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
       <div class="stat"><span class="tiny">Completion rate (30d)</span><b id="anRate">0%</b></div>
     </div>
     <div class="chartcard"><span class="tiny">XP progression · 30 days</span><canvas id="chXP"></canvas></div>
+    <div class="chartcard"><span class="tiny">Daily XP gained · 14 days</span><canvas id="chXPd"></canvas></div>
     <div class="chartcard"><span class="tiny">Coin balance · 30 days</span><canvas id="chCoins"></canvas></div>
     <div class="chartcard"><span class="tiny">Water intake · 14 days vs goal</span><canvas id="chWater"></canvas></div>
     <div class="chartcard"><span class="tiny">Task completions · 30 days</span><canvas id="chTasks"></canvas></div>
@@ -358,6 +433,58 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
     <div class="chartcard"><span class="tiny">Discipline heatmap · last 12 weeks</span><div id="heatmap"></div>
       <div class="row" style="margin-top:8px"><span class="tiny">less</span><span style="display:flex;gap:3px"><i style="width:10px;height:10px;border-radius:3px;background:var(--s2)"></i><i style="width:10px;height:10px;border-radius:3px;background:#1f3a4d"></i><i style="width:10px;height:10px;border-radius:3px;background:#0e6ba8"></i><i style="width:10px;height:10px;border-radius:3px;background:#38bdf8"></i><i style="width:10px;height:10px;border-radius:3px;background:#bae6fd"></i></span><span class="tiny">more</span></div>
     </div>
+    <div class="eyebrow">Achievements · <span id="achCount">0/0</span></div>
+    <div id="achGrid" class="achgrid"></div>
+  </div>
+
+  <!-- RECAP -->
+  <div class="screen" id="scr-recap">
+    <div class="phead"><button class="back" onclick="show('analytics')">‹</button><span class="dot" style="background:#fff"></span><h1>Recap</h1></div>
+    <div class="statgrid" style="margin-top:12px">
+      <div class="stat"><span class="tiny">XP this week</span><b id="rcXP">0</b></div>
+      <div class="stat"><span class="tiny">Best day</span><b id="rcBest">—</b></div>
+      <div class="stat"><span class="tiny">Toughest day</span><b id="rcWorst">—</b></div>
+      <div class="stat"><span class="tiny">League movement</span><b id="rcLeague">—</b></div>
+    </div>
+    <div class="chartcard" style="margin-top:10px"><canvas id="rcCanvas" width="640" height="800" style="width:100%;height:auto;border-radius:16px;display:block"></canvas></div>
+    <div class="btnrow">
+      <button class="btn white full" onclick="shareRecap()">📤 Share</button>
+      <button class="btn full" onclick="downloadRecap()">⬇ Save image</button>
+    </div>
+  </div>
+
+  <!-- DAILY STANDING -->
+  <div class="screen" id="scr-standing">
+    <div class="phead"><button class="back" onclick="show('home')">‹</button><span class="dot" style="background:var(--gold)"></span><h1>Daily Standing</h1></div>
+    <div id="ringWrap">
+      <svg width="180" height="180" viewBox="0 0 180 180">
+        <circle cx="90" cy="90" r="74" fill="none" stroke="#141418" stroke-width="12"/>
+        <circle id="ringArc" cx="90" cy="90" r="74" fill="none" stroke="url(#ringGrad)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 90 90)" stroke-dasharray="465" stroke-dashoffset="465"/>
+        <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#fbbf24"/></linearGradient></defs>
+      </svg>
+      <div id="ringPct"><b><span id="standScore">0</span>%</b><span class="tiny">day score</span></div>
+    </div>
+    <div id="standVerdict"></div>
+    <div id="standSub"></div>
+    <div class="card" style="margin-top:12px">
+      <div class="row"><span class="tiny">The crowd · 100 people</span><span class="tiny" id="crowdLabel"></span></div>
+      <div class="crowd" id="crowd"></div>
+      <div class="tiny" style="margin-top:10px">Greyed-out figures had a worse day than you. The glowing one is you. Position is based on your day score vs. a typical day.</div>
+    </div>
+    <div class="card" style="margin-top:10px" id="standStats"></div>
+    <div class="eyebrow">Room for improvement</div>
+    <div class="card"><div id="standImprove"></div></div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="screen" id="scr-calendar">
+    <div class="phead"><button class="back" onclick="show('analytics')">‹</button><span class="dot" style="background:#fff"></span><h1>Calendar</h1></div>
+    <div class="card" style="margin-top:12px">
+      <div class="row"><button class="back" onclick="calShift(-1)">‹</button><b id="calLabel"></b><button class="back" onclick="calShift(1)">›</button></div>
+      <div class="caldow"><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span><span>SU</span></div>
+      <div id="calGrid"></div>
+    </div>
+    <div class="card" id="calDetail"><span class="muted">Tap a day to see what you did.</span></div>
   </div>
 
   <!-- LEAGUE -->
@@ -370,6 +497,8 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
       <div class="xpwrap"><div class="xpbar"><i id="lgFill" style="width:0%"></i></div></div>
       <div class="tiny" style="margin-top:6px" id="lgNext"></div>
     </div>
+    <div class="eyebrow">Rival</div>
+    <div class="card" id="rivalCard"><span class="muted">Tap any competitor below and set them as your rival to track the gap.</span></div>
     <div class="eyebrow">Leaderboard — top 3 promote, bottom 3 demote</div>
     <div class="card" id="lgBoard"></div>
     <div class="eyebrow">All leagues</div>
@@ -386,6 +515,7 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
     <div class="chips" id="folderChips"></div>
     <button class="btn full ghost" style="margin-top:10px" onclick="document.getElementById('vaultFile').click()">＋ Add picture / video</button>
     <input type="file" id="vaultFile" accept="image/*,video/*" style="display:none" onchange="addVaultMedia(this)">
+    <div class="tiny" style="margin-top:6px">Files up to ~50 MB each, stored privately on this device. Media stays local — it doesn\'t sync between devices (everything else still does).</div>
     <div id="vaultGrid"></div>
     <div class="eyebrow">Social passes</div>
     <div class="card"><div class="row"><div><b>📸 Instagram · 30 min</b><div class="muted">Opens in a tab, auto-closes when the pass ends.</div></div><button class="btn white" onclick="buyPass('instagram')">150 🪙</button></div></div>
@@ -421,6 +551,25 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
     <div class="card">
       <label>Daily goal (ml)</label><input type="number" id="setWaterGoal">
       <button class="btn full" style="margin-top:12px" onclick="saveWaterGoal()">Save goal</button>
+    </div>
+
+    <div class="eyebrow">Custom tasks</div>
+    <div class="card">
+      <div id="customMgr"></div>
+      <div class="btnrow"><input id="ctIcon" placeholder="⭐" maxlength="4" style="max-width:64px;margin-top:0"><input id="ctName" placeholder="Task name" style="margin-top:0"><button class="btn" onclick="addCustomTask()">Add</button></div>
+      <div class="tiny" style="margin-top:8px">Each custom task pays +30 XP · +10 🪙 per day. Missing one after 6pm shows in the warning banner and costs 15 XP at midnight.</div>
+    </div>
+
+    <div class="eyebrow">Sound & haptics</div>
+    <div class="card">
+      <div class="row"><span class="muted" id="sndStatus">On</span><button class="btn ghost" id="sndBtn" onclick="toggleSound()">Disable</button></div>
+      <div class="tiny" style="margin-top:8px">Synthesized clicks and chimes on completions, level-ups, and claims. Vibration works on Android; iPhone Safari doesn't allow web vibration.</div>
+    </div>
+
+    <div class="eyebrow">Reminders</div>
+    <div class="card">
+      <div class="row"><span class="muted" id="remStatus">Off</span><button class="btn ghost" id="remBtn" onclick="toggleReminders()">Enable</button></div>
+      <div class="tiny" style="margin-top:8px">While ASCEND is open, you'll get a banner (and a browser notification, if allowed) around 8pm if today's tasks aren't done yet. This can't fire in the background — a website can't send true push notifications on iOS without a paid Apple developer account, so it only checks while the tab or home-screen app is actually open.</div>
     </div>
 
     <div class="eyebrow">YouTube</div>
@@ -508,7 +657,8 @@ create policy "own row" on dashboard_state
         <div class="stat"><span class="tiny">Longest streak</span><b id="pmStreak"></b></div>
         <div class="stat"><span class="tiny">Grinding since</span><b id="pmSince"></b></div>
       </div>
-      <button class="btn full" style="margin-top:14px" onclick="closeProfile()">Close</button>
+      <button class="btn full ghost" style="margin-top:10px" id="pmRivalBtn" onclick="toggleRivalFromModal()">🎯 Set as Rival</button>
+      <button class="btn full" style="margin-top:10px" onclick="closeProfile()">Close</button>
     </div>
   </div>
 
@@ -565,7 +715,13 @@ function defaultState(){return{
   fap:{start:null,creditedXP:0,creditedCoins:0,best:0,history:[]}, // history: {start,end,hours}
   vault:{photos:[],folders:["General"],cur:"General",cost:100,openUntil:0},passUntil:0,passUrl:"",shopItems:[],
   roster:null,rosterLeague:-1,
-  settings:{ytKey:"",channels:"",sbUrl:"",sbKey:"",skippedLogin:false}
+  reminders:{enabled:false,lastPromptDay:"",dismissedDay:""},
+  rival:{p:null,beatenLeague:-1},
+  body:{log:{}},
+  custom:[],customLog:{},
+  quests:{week:"",claimed:{}},
+  ach:{},maxXP:0,
+  settings:{ytKey:"",channels:"",sbUrl:"",sbKey:"",skippedLogin:false,sound:true}
 }}
 let S=(()=>{try{const raw=store.get("ascend_state");return raw?Object.assign(defaultState(),JSON.parse(raw)):defaultState()}catch(e){return defaultState()}})();
 let saveT=null,pushT=null;
@@ -578,12 +734,13 @@ function snapshot(){const d=dayKey();S.history[d]={xp:S.xp,coins:S.coins,water:S
 
 /* ================= toasts / level flash ================= */
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;$("toasts").appendChild(t);setTimeout(()=>t.remove(),2900)}
-function leagueFlash(L,up){const d=document.createElement("div");d.className="levelflash";d.innerHTML=`<div class="in"><div class="big">${L.i}</div><div class="t">${up?"PROMOTED TO":"DEMOTED TO"} ${L.n.toUpperCase()}</div></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function leagueFlash(L,up){sfx("level");const d=document.createElement("div");d.className="levelflash";d.innerHTML=`<div class="in"><div class="big">${L.i}</div><div class="t">${up?"PROMOTED TO":"DEMOTED TO"} ${L.n.toUpperCase()}</div></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 
 /* ================= economy ================= */
 function awardXP(n){
   const before=leagueIdx(S.xp);
   S.xp=Math.max(0,S.xp+n);
+  if(S.xp>(S.maxXP||0))S.maxXP=S.xp;
   const after=leagueIdx(S.xp);
   if(after!==before){const L=LEAGUES[after];buildRoster(true);leagueFlash(L,after>before);if(after>before)confettiBurst()}
   renderTop();
@@ -607,7 +764,9 @@ function ensureDaily(){
     if(!S.tasks.gym[k])missed++;
     if(!S.tasks.video[k])missed++;
     if(!S.tasks.call[k])missed++;
-    if(missed>0){S.xp=Math.max(0,S.xp-missed*25);lostDays++}
+    let cMissed=0;
+    (S.custom||[]).forEach(t=>{if(!(S.customLog[t.id]||{})[k])cMissed++});
+    if(missed>0||cMissed>0){S.xp=Math.max(0,S.xp-missed*25-cMissed*15);lostDays++}
     // AI progress for that day
     if(S.roster)S.roster.forEach(a=>{const r=rng(hashStr(a.n+k));a.xp+=40+Math.floor(r()*120)});
     d.setDate(d.getDate()+1);
@@ -640,7 +799,7 @@ function show(s){
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
   if(s==="home")renderHome();
   if(s==="water")renderWater();
-  if(s==="gym")renderToggle("gym");
+  if(s==="gym"){renderToggle("gym");renderBodyChart()}
   if(s==="video"){renderToggle("video");loadChannels(false)}
   if(s==="call")renderToggle("call");
   if(s==="fap")renderFap();
@@ -648,6 +807,9 @@ function show(s){
   if(s==="league")renderLeague();
   if(s==="vault")renderVault();
   if(s==="settings")renderSettings();
+  if(s==="recap")renderRecap();
+  if(s==="calendar")renderCalendar();
+  if(s==="standing")renderStanding();
 }
 
 /* ================= top bar / home ================= */
@@ -668,12 +830,14 @@ function renderHome(){
   const w=S.water.log[d]||0;
   document.querySelector(".tb-water").classList.toggle("done",w>=S.water.goal);
   $("hb-fap").classList.toggle("done",!!S.fap.start);
+  renderStreakBanner();renderCombo();renderCustomTasks();renderQuests();checkAchievements();
   const items=[
     `💧 ${w}/${S.water.goal} ml`,
     `🏋️ Gym ${S.tasks.gym[d]?"✓":"—"}`,
     `🎬 Video ${S.tasks.video[d]?"✓":"—"}`,
     `📞 Call ${S.tasks.call[d]?"✓":"—"}`,
     `⛓️ Streak ${S.fap.start?"running":"stopped"}`];
+  if(S.custom.length){const done=S.custom.filter(t=>(S.customLog[t.id]||{})[d]).length;items.push(`⭐ Custom ${done}/${S.custom.length}`)}
   $("todayList").innerHTML=items.join(" &nbsp;·&nbsp; ");
 }
 
@@ -693,8 +857,10 @@ function addWater(ml,ev){
   const before=S.water.log[d]||0;
   S.water.log[d]=Math.max(0,before+ml);
   if(ml>0){
-    awardXP(2);awardCoins(1);
-    if(before<S.water.goal&&S.water.log[d]>=S.water.goal){awardXP(40);awardCoins(15);toast("💧 Goal reached! +40 XP · +15 🪙")}
+    awardXP(2);awardCoins(1);sfx("tick");
+    if(before<S.water.goal&&S.water.log[d]>=S.water.goal){
+      const wb=40+Math.round(40*(comboMult()-1));
+      awardXP(wb);awardCoins(15);sfx("coin");toast("💧 Goal reached! +"+wb+" XP · +15 🪙")}
     const f=document.createElement("div");f.className="floatup";f.textContent="+"+ml+" ml";
     f.style.left=(innerWidth/2-30+Math.random()*60)+"px";f.style.top=(innerHeight/2)+"px";
     document.body.appendChild(f);setTimeout(()=>f.remove(),1200);
@@ -706,8 +872,9 @@ function addWater(ml,ev){
 const T_META={gym:{on:"Completed",off:"Not completed",xp:50,coins:20,icon:"🏋️"},video:{on:"Uploaded",off:"Not uploaded",xp:50,coins:20,icon:"🎬"},call:{on:"Called ❤",off:"Not completed",xp:50,coins:20,icon:"📞"}};
 function toggleTask(t){
   const d=dayKey(),m=T_META[t];
-  if(S.tasks[t][d]){delete S.tasks[t][d];awardXP(-m.xp);awardCoins(-m.coins);toast("↩ Reversed — "+m.xp+" XP · "+m.coins+" 🪙 withdrawn")}
-  else{S.tasks[t][d]=true;awardXP(m.xp);awardCoins(m.coins);toast(`${m.icon} +${m.xp} XP · +${m.coins} 🪙`)}
+  const bonus=Math.round(m.xp*(comboMult()-1));
+  if(S.tasks[t][d]){delete S.tasks[t][d];awardXP(-(m.xp+bonus));awardCoins(-m.coins);sfx("bad");toast("↩ Reversed — "+(m.xp+bonus)+" XP · "+m.coins+" 🪙 withdrawn")}
+  else{S.tasks[t][d]=true;awardXP(m.xp+bonus);awardCoins(m.coins);sfx("done");toast(`${m.icon} +${m.xp+bonus} XP${bonus?" 🔥":""} · +${m.coins} 🪙`)}
   const b=$(t+"Toggle");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
   save();renderToggle(t);renderHome();
 }
@@ -825,6 +992,8 @@ function renderAnalytics(){
   let lastVal=0;const xpData=d30.map(k=>{const h=hist(k);if(h)lastVal=h.xp;return lastVal});
   mk("chXP",{type:"line",data:{labels:labels30,datasets:[{data:xpData,borderColor:"#fff",backgroundColor:"rgba(255,255,255,.06)",fill:true,tension:.35,pointRadius:0,borderWidth:2}]},options:base()});
   // Coins line
+  const xpDelta=xpData.map((v,i)=>i?Math.max(0,v-xpData[i-1]):0).slice(-14);
+  mk("chXPd",{type:"bar",data:{labels:labels30.slice(-14),datasets:[{data:xpDelta,backgroundColor:"#a3a3ad",borderRadius:6}]},options:base()});
   lastVal=0;const coinData=d30.map(k=>{const h=hist(k);if(h)lastVal=h.coins;return lastVal});
   mk("chCoins",{type:"line",data:{labels:labels30,datasets:[{data:coinData,borderColor:"#fbbf24",backgroundColor:"rgba(251,191,36,.08)",fill:true,tension:.35,pointRadius:0,borderWidth:2}]},options:base()});
   // Water bars
@@ -850,6 +1019,7 @@ function renderAnalytics(){
   $("heatmap").innerHTML=d84.map(k=>{const n=[!!S.tasks.gym[k],!!S.tasks.video[k],!!S.tasks.call[k],(S.water.log[k]||0)>=S.water.goal].filter(Boolean).length;
     const col=["var(--s2)","#1f3a4d","#0e6ba8","#38bdf8","#bae6fd"][n];
     return `<i style="background:${col}" title="${k} · ${n}/4"></i>`}).join("");
+  renderAchievements();
   function base(hideLegend){return{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:GRID,ticks:Object.assign({},TICKS,{maxTicksLimit:8})},y:{grid:GRID,ticks:TICKS}}}}
 }
 
@@ -868,7 +1038,22 @@ function renderLeague(){
     const sub=p.me?"that\'s you":PEOPLE[p.p].h+" · "+statusOf(p.p);
     return `<div class="lgrow ${p.me?"me":""}" ${p.me?"":`onclick="openProfile(${p.p})"`}><span class="rank">${String(i+1).padStart(2,"0")}</span>${av}<span class="nm">${p.me?"YOU":PEOPLE[p.p].n}<br><span class="sub">${sub}</span></span>${zone}<span class="xp">${fmtN(p.xp)} XP</span></div>`}).join("");
   $("lgAll").innerHTML=LEAGUES.map((l,i)=>`<div class="lgrow ${i===li?"me":""}"><span class="rank">${l.i}</span><span class="nm">${l.n}</span><span class="xp">${fmtN(l.min)}+ XP</span></div>`).join("");
+  renderRivalCard();
 }
+function renderRivalCard(){
+  const el=$("rivalCard");if(!el)return;
+  if(S.rival.p==null){el.innerHTML='<span class="muted">Tap any competitor below and set them as your rival to track the gap.</span>';return}
+  const P=PEOPLE[S.rival.p];const a=S.roster.find(x=>x.p===S.rival.p);
+  const rxp=a?a.xp:(S.rival.lastXP||0);
+  const gap=S.xp-rxp;
+  const ahead=gap>=0;
+  if(ahead&&S.rival.beatenLeague!==S.rosterLeague){
+    S.rival.beatenLeague=S.rosterLeague;awardXP(80);awardCoins(30);save();confettiBurst();
+    toast("🎯 You passed "+P.n+"! +80 XP · +30 🪙");
+  }
+  el.innerHTML=`<div class="rival-row"><img class="pav" src="${avUrl(S.rival.p)}" onerror="this.outerHTML='<span class=&quot;pav me-av&quot;>👤</span>'"><div style="flex:1"><b>${P.n}</b><div class="tiny">${P.h}</div></div><div style="text-align:right"><div class="rival-gap ${ahead?"ahead":"behind"}">${ahead?"+":""}${fmtN(gap)} XP</div><div class="tiny">${ahead?"you\'re ahead":"to catch up"}</div></div></div><button class="btn full ghost" style="margin-top:12px" onclick="clearRival()">Remove rival</button>`;
+}
+function clearRival(){S.rival={p:null,beatenLeague:-1};save();renderRivalCard()}
 
 /* ================= vault ================= */
 let vaultInt=null;
@@ -891,19 +1076,48 @@ function unlockVault(){
   if(S.coins<S.vault.cost){toast("Not enough coins — grind more");return}
   awardCoins(-S.vault.cost);S.vault.openUntil=Date.now()+10*60*1000;save();renderVault();toast("🔓 Pictures unlocked for 10 min");
 }
+const MDB={db:null,
+  open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);
+    let q;try{q=indexedDB.open("ascend_media",1)}catch(e){return rej(e)}
+    q.onupgradeneeded=e=>{e.target.result.createObjectStore("media")};
+    q.onsuccess=e=>{this.db=e.target.result;res(this.db)};
+    q.onerror=()=>rej(q.error)})},
+  async put(id,data){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction("media","readwrite");tx.objectStore("media").put(data,id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})},
+  async get(id){const db=await this.open();return new Promise((res,rej)=>{const r=db.transaction("media").objectStore("media").get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+  async del(id){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction("media","readwrite");tx.objectStore("media").delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+};
+const mediaCache={};
+async function mediaSrc(p){
+  if(!p)return null;
+  if(p.src)return p.src;
+  if(!p.id)return null;
+  if(mediaCache[p.id])return mediaCache[p.id];
+  try{const d=await MDB.get(p.id);if(d)mediaCache[p.id]=d;return d||null}catch(e){return null}
+}
+function newMediaId(){return "m"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function addVaultMedia(inp){
   const f=inp.files[0];if(!f)return;
+  const finish=async(dataUrl,type)=>{
+    const id=newMediaId();
+    try{
+      await MDB.put(id,dataUrl);mediaCache[id]=dataUrl;
+      S.vault.photos.push({id,type,folder:S.vault.cur});save();renderVaultGrid();
+      toast(type==="vid"?"🎞 Added":"🖼 Added");
+    }catch(e){toast("⚠ Couldn\'t store file on this device")}
+  };
   if(f.type.startsWith("video")){
-    if(f.size>4.5*1024*1024){toast("Video too big — keep under ~4 MB");inp.value="";return}
-    const r=new FileReader();
-    r.onload=()=>{S.vault.photos.push({src:r.result,type:"vid",folder:S.vault.cur});save();renderVaultGrid();toast("🎞 Added")};
-    r.readAsDataURL(f);
+    if(f.size>50*1024*1024){toast("Video too big — keep under 50 MB");inp.value="";return}
+    const r=new FileReader();r.onload=()=>finish(r.result,"vid");r.readAsDataURL(f);
   }else{
-    fileToJpeg(f,700,.65,src=>{S.vault.photos.push({src,type:"img",folder:S.vault.cur});save();renderVaultGrid();toast("🖼 Added")});
+    fileToJpeg(f,1400,.8,src=>finish(src,"img"));
   }
   inp.value="";
 }
-function delVaultItem(i){S.vault.photos.splice(i,1);save();renderVaultGrid()}
+async function delVaultItem(i){
+  const p=S.vault.photos[i];S.vault.photos.splice(i,1);
+  if(p&&p.id){try{await MDB.del(p.id)}catch(e){}delete mediaCache[p.id]}
+  save();renderVaultGrid();
+}
 function addFolder(){let n=prompt("Folder name:");if(!n)return;n=n.replace(/['"<>]/g,"").trim();
   if(!n||S.vault.folders.includes(n))return;
   S.vault.folders.push(n);S.vault.cur=n;save();renderFolders();renderVaultGrid()}
@@ -918,18 +1132,27 @@ function renderFolders(){
     `<button class="chip ${f===S.vault.cur?"on":""}" onclick="selectFolder('${f}')">${f}${f!=="General"?` <i onclick="event.stopPropagation();delFolder('${f}')">✕</i>`:""}</button>`).join("")
     +`<button class="chip add" onclick="addFolder()">＋ folder</button>`;
 }
-function renderVaultGrid(){
+async function renderVaultGrid(){
   const open=Date.now()<S.vault.openUntil;
   const items=S.vault.photos.map((p,i)=>({p,i})).filter(x=>x.p.folder===S.vault.cur);
   $("vaultGrid").innerHTML=items.length?items.map(({p,i})=>
-    `<div class="vitem" onclick="openMedia(${i})"><button class="vdel" onclick="event.stopPropagation();delVaultItem(${i})">✕</button>${p.type==="vid"?`<video src="${p.src}" muted playsinline></video><div class="vbadge">▶</div>`:`<img src="${p.src}">`}<div class="lock">🔒</div></div>`).join("")
+    `<div class="vitem" onclick="openMedia(${i})"><button class="vdel" onclick="event.stopPropagation();delVaultItem(${i})">✕</button>${p.type==="vid"?`<video data-mid="${i}" muted playsinline></video><div class="vbadge">▶</div>`:`<img data-mid="${i}">`}<div class="lock">🔒</div></div>`).join("")
     :'<div class="muted" style="grid-column:1/-1;padding:10px 0">Nothing in this folder yet.</div>';
   $("vaultGrid").classList.toggle("open",open);
+  for(const {p,i} of items){
+    const el=document.querySelector(`#vaultGrid [data-mid="${i}"]`);
+    if(!el)continue;
+    const src=await mediaSrc(p);
+    if(src&&el.isConnected)el.src=src;
+  }
 }
-function openMedia(i){
+async function openMedia(i){
   if(Date.now()>=S.vault.openUntil){toast("🔒 Unlock first");return}
   const p=S.vault.photos[i];
-  $("lbContent").innerHTML=p.type==="vid"?`<video src="${p.src}" controls autoplay playsinline></video>`:`<img src="${p.src}">`;
+  const src=await mediaSrc(p);
+  if(!src){toast("⚠ Media missing on this device");return}
+  $("lbContent").innerHTML=p.type==="vid"?`<video controls autoplay playsinline></video>`:`<img>`;
+  $("lbContent").firstChild.src=src;
   $("lightbox").style.display="flex";
 }
 function closeLightbox(){$("lbContent").innerHTML="";$("lightbox").style.display="none"}
@@ -943,6 +1166,11 @@ function renderSettings(){
   $("acctStatus").textContent=session?("Signed in · "+(session.email||"")):"Offline mode";
   $("acctBtn").textContent=session?"Sign out":"Sign in";
   $("acctExtra").textContent=session?("User ID: "+session.user_id):"";
+  $("remStatus").textContent=S.reminders.enabled?"On · checks after 8pm":"Off";
+  $("remBtn").textContent=S.reminders.enabled?"Disable":"Enable";
+  $("sndStatus").textContent=S.settings.sound===false?"Off":"On";
+  $("sndBtn").textContent=S.settings.sound===false?"Enable":"Disable";
+  renderCustomMgr();
 }
 function saveEconomy(){S.xp=Math.max(0,+$("setXP").value||0);S.coins=Math.max(0,+$("setCoins").value||0);S.vault.cost=Math.max(0,+$("setVaultCost").value||100);buildRoster(true);save();renderTop();toast("Economy saved")}
 function saveWaterGoal(){S.water.goal=Math.max(100,+$("setWaterGoal").value||2500);save();toast("Water goal saved")}
@@ -1020,7 +1248,9 @@ async function pushRemote(){
 /* ================= v2: profiles, shop passes, timelapse, fx ================= */
 function statusOf(i){const r=rng(hashStr(PEOPLE[i].n+dayKey()+"st"));const m=Math.floor(r()*300);
   return m<35?'<span style="color:#4ade80">● online</span>':m<60?"active "+m+"m ago":"active "+Math.round(m/60)+"h ago"}
+let pmCurrentIdx=null;
 function openProfile(i){
+  pmCurrentIdx=i;
   const P=PEOPLE[i],a=S.roster.find(x=>x.p===i);
   const r=rng(hashStr(P.n+dayKey()));const gain=40+Math.floor(r()*120);
   const r2=rng(hashStr(P.n+"meta"));const streak=5+Math.floor(r2()*55);
@@ -1031,7 +1261,14 @@ function openProfile(i){
   $("pmBio").textContent="“"+P.b+"”";
   $("pmXP").textContent=a?fmtN(a.xp):"—";$("pmGain").textContent="+"+gain+" XP";
   $("pmStreak").textContent=streak+" days";$("pmSince").textContent=since;
+  $("pmRivalBtn").textContent=S.rival.p===i?"✕ Remove rival":"🎯 Set as Rival";
   $("pmodal").classList.add("open");
+}
+function toggleRivalFromModal(){
+  if(pmCurrentIdx==null)return;
+  if(S.rival.p===pmCurrentIdx){S.rival={p:null,beatenLeague:-1};toast("Rival removed")}
+  else{S.rival={p:pmCurrentIdx,beatenLeague:-1};toast("🎯 Rival set: "+PEOPLE[pmCurrentIdx].n)}
+  save();closeProfile();renderRivalCard();
 }
 function closeProfile(){$("pmodal").classList.remove("open")}
 
@@ -1097,9 +1334,10 @@ function coinFly(){
     setTimeout(()=>c.remove(),1100);
   }
 }
-function confettiBurst(){
+function confettiBurst(n){
+  n=n||24;
   const em=["🎉","✨","🪙","⭐","💎"];
-  for(let i=0;i<24;i++){const s=document.createElement("div");s.className="confetti";s.textContent=em[i%em.length];
+  for(let i=0;i<n;i++){const s=document.createElement("div");s.className="confetti";s.textContent=em[i%em.length];
     s.style.left=Math.random()*100+"vw";s.style.animationDuration=(1.2+Math.random()*1.4)+"s";
     document.body.appendChild(s);setTimeout(()=>s.remove(),2800)}
 }
@@ -1121,12 +1359,455 @@ function loadChartLib(cb){
 }
 function god(x,c){awardXP(x);awardCoins(c);save();toast("🕹 +"+fmtN(x)+" XP · +"+fmtN(c)+" 🪙")}
 
+/* ================= v4: streak banner, reminders ================= */
+function renderStreakBanner(){
+  const el=$("streakBanner");if(!el)return;
+  const d=dayKey();
+  const missing=[];
+  if((S.water.log[d]||0)<S.water.goal)missing.push("water");
+  if(!S.tasks.gym[d])missing.push("gym");
+  if(!S.tasks.video[d])missing.push("video");
+  if(!S.tasks.call[d])missing.push("call");
+  (S.custom||[]).forEach(t=>{if(!(S.customLog[t.id]||{})[d])missing.push(t.name)});
+  const hour=new Date().getHours();
+  if(missing.length===0||hour<18||S.reminders.dismissedDay===d){el.style.display="none";return}
+  el.style.display="block";
+  el.innerHTML=`<b>⚠ ${missing.length} task${missing.length>1?"s":""} left today</b><div class="muted" style="margin-top:4px">${missing.join(", ")} — still open. Miss them and you lose XP at midnight.</div><div class="btnrow"><button class="btn white" style="flex:1" onclick="dismissBanner()">Got it</button></div>`;
+}
+function dismissBanner(){S.reminders.dismissedDay=dayKey();save();renderStreakBanner()}
+function toggleReminders(){
+  if(!S.reminders.enabled){
+    if("Notification" in window&&Notification.permission!=="granted"){
+      Notification.requestPermission().then(p=>{S.reminders.enabled=(p==="granted");save();renderSettings();
+        toast(S.reminders.enabled?"🔔 Reminders enabled":"Notifications blocked — enable in browser settings")});
+      return;
+    }
+    S.reminders.enabled=true;
+  }else{S.reminders.enabled=false}
+  save();renderSettings();
+}
+function checkReminder(){
+  if(!S.reminders.enabled)return;
+  const d=dayKey(),hour=new Date().getHours();
+  if(hour<20||S.reminders.lastPromptDay===d)return;
+  const missing=["water","gym","video","call"].filter(t=>t==="water"?(S.water.log[d]||0)<S.water.goal:!S.tasks[t][d]);
+  if(!missing.length)return;
+  S.reminders.lastPromptDay=d;save();
+  if("Notification" in window&&Notification.permission==="granted"){
+    try{new Notification("ASCEND",{body:missing.length+" task(s) still open today — don\'t lose your streak.",icon:""})}catch(e){}
+  }
+  renderStreakBanner();
+}
+
+/* ================= v4: body tracking ================= */
+let bodyChart=null;
+function addBodyLog(){
+  const v=+$("bwInput").value;
+  if(!v||v<=0){toast("Enter a weight first");return}
+  S.body.log[dayKey()]=v;$("bwInput").value="";save();awardXP(5);renderBodyChart();toast("⚖️ Logged · +5 XP");
+}
+function renderBodyChart(){
+  const canvas=$("chBody");if(!canvas)return;
+  const days=lastDays(30).filter(k=>S.body.log[k]!=null);
+  const vals=days.map(k=>S.body.log[k]);
+  if(vals.length>=2){const change=vals[vals.length-1]-vals[0];$("bwChange").textContent=(change>=0?"+":"")+change.toFixed(1)+" kg"}
+  else{$("bwChange").textContent="—"}
+  const draw=()=>{
+    if(!window.Chart)return;
+    if(bodyChart){try{bodyChart.destroy()}catch(e){}}
+    bodyChart=new Chart(canvas,{type:"line",data:{labels:days.map(k=>k.slice(5)),datasets:[{data:vals,borderColor:"#fb923c",backgroundColor:"rgba(251,146,60,.1)",fill:true,tension:.35,pointRadius:2,borderWidth:2}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:"#1a1a22"},ticks:{color:"#8b8b96",font:{family:"monospace",size:9},maxTicksLimit:6}},y:{grid:{color:"#1a1a22"},ticks:{color:"#8b8b96",font:{family:"monospace",size:9}}}}}});
+  };
+  if(window.Chart)draw();else loadChartLib(draw);
+}
+
+/* ================= v4: weekly recap + share card ================= */
+function computeRecap(){
+  const d7=lastDays(7);
+  const startHist=S.history[d7[0]]||{xp:S.xp};
+  const xpGained=Math.max(0,S.xp-(startHist.xp||S.xp));
+  let best=null,worst=null;
+  d7.forEach(k=>{const h=S.history[k];if(!h)return;
+    const n=[h.gym,h.video,h.call,(h.water||0)>=S.water.goal].filter(Boolean).length;
+    if(!best||n>best.n)best={k,n};
+    if(!worst||n<worst.n)worst={k,n};
+  });
+  const startLeague=leagueOf(startHist.xp||0).n,curLeague=leagueOf(S.xp).n;
+  return{xpGained,best,worst,startLeague,curLeague,d7};
+}
+function renderRecap(){
+  const r=computeRecap();
+  $("rcXP").textContent="+"+fmtN(r.xpGained);
+  $("rcBest").textContent=r.best?r.best.k.slice(5)+" ("+r.best.n+"/4)":"—";
+  $("rcWorst").textContent=r.worst?r.worst.k.slice(5)+" ("+r.worst.n+"/4)":"—";
+  $("rcLeague").textContent=r.startLeague===r.curLeague?r.curLeague:r.startLeague+" → "+r.curLeague;
+  drawRecapCard(r);
+}
+function drawRecapCard(r){
+  const c=$("rcCanvas"),ctx=c.getContext("2d");
+  const W=c.width,H=c.height;
+  ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#1e1e26";ctx.lineWidth=2;ctx.strokeRect(1,1,W-2,H-2);
+  ctx.fillStyle="#8b8b96";ctx.font="700 20px ui-monospace,monospace";ctx.textAlign="center";
+  ctx.fillText("A S C / / E N D",W/2,70);
+  ctx.fillStyle="#fff";ctx.font="800 44px ui-monospace,monospace";
+  ctx.fillText("WEEKLY RECAP",W/2,130);
+  const li=leagueIdx(S.xp),L=LEAGUES[li];
+  ctx.font="90px ui-monospace,monospace";ctx.fillText(L.i,W/2,260);
+  ctx.fillStyle="#8b8b96";ctx.font="700 16px ui-monospace,monospace";
+  ctx.fillText(L.n.toUpperCase()+" LEAGUE",W/2,300);
+  const rows=[["XP GAINED","+"+fmtN(r.xpGained),"#4ade80"],["TOTAL XP",fmtN(S.xp),"#fff"],["COINS",fmtN(S.coins),"#fbbf24"],
+    ["BEST DAY",r.best?r.best.k.slice(5)+" · "+r.best.n+"/4":"—","#38bdf8"],["LEAGUE",r.startLeague===r.curLeague?r.curLeague:r.startLeague+" → "+r.curLeague,"#c084fc"]];
+  let y=380;
+  rows.forEach(([label,val,col])=>{
+    ctx.textAlign="left";ctx.fillStyle="#8b8b96";ctx.font="600 15px ui-monospace,monospace";ctx.fillText(label,60,y);
+    ctx.textAlign="right";ctx.fillStyle=col;ctx.font="800 22px ui-monospace,monospace";ctx.fillText(val,W-60,y+4);
+    ctx.strokeStyle="#1e1e26";ctx.beginPath();ctx.moveTo(60,y+22);ctx.lineTo(W-60,y+22);ctx.stroke();
+    y+=64;
+  });
+  ctx.textAlign="center";ctx.fillStyle="#55555f";ctx.font="600 13px ui-monospace,monospace";
+  ctx.fillText(dayKey(),W/2,H-40);
+}
+function shareRecap(){
+  const c=$("rcCanvas");
+  c.toBlob(async blob=>{
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([blob],"ascend-recap.png",{type:"image/png"})]})){
+      try{await navigator.share({files:[new File([blob],"ascend-recap.png",{type:"image/png"})],title:"ASCEND Weekly Recap"});return}catch(e){}
+    }
+    downloadRecap();
+  });
+}
+function downloadRecap(){
+  const c=$("rcCanvas");
+  const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="ascend-recap-"+dayKey()+".png";a.click();
+}
+
+/* ================= v5: sound & haptics ================= */
+let AC=null;
+function sfx(kind){
+  if(S.settings.sound===false)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime;
+    const play=(f,st,dur,type,g)=>{type=type||"sine";g=g||.14;
+      const o=AC.createOscillator(),v=AC.createGain();
+      o.type=type;o.frequency.value=f;
+      v.gain.setValueAtTime(g,t+st);v.gain.exponentialRampToValueAtTime(.001,t+st+dur);
+      o.connect(v);v.connect(AC.destination);o.start(t+st);o.stop(t+st+dur)};
+    if(kind==="done"){play(660,0,.12);play(880,.09,.16)}
+    else if(kind==="tick"){play(880,0,.05,"sine",.05)}
+    else if(kind==="coin"){play(1320,0,.08,"square",.07);play(1760,.06,.11,"square",.07)}
+    else if(kind==="level"){[523,659,784,1047].forEach((f,i)=>play(f,i*.09,.2))}
+    else if(kind==="bad"){play(220,0,.2,"sawtooth",.09)}
+  }catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(kind==="level"?[30,40,60]:12)}catch(e){}
+}
+function toggleSound(){S.settings.sound=S.settings.sound===false?true:false;save();renderSettings();if(S.settings.sound!==false)sfx("done")}
+
+/* ================= v5: perfect-day combo ================= */
+function comboStreak(){
+  let s=0;
+  for(let i=1;i<=365;i++){
+    const x=new Date();x.setDate(x.getDate()-i);const k=dayKey(x);
+    const ok=S.tasks.gym[k]&&S.tasks.video[k]&&S.tasks.call[k]&&(S.water.log[k]||0)>=S.water.goal;
+    if(ok)s++;else break;
+  }
+  return s;
+}
+function comboMult(){return 1+Math.min(comboStreak(),10)*0.05}
+function renderCombo(){
+  const el=$("comboChip");if(!el)return;
+  const s=comboStreak(),m=comboMult();
+  el.innerHTML=s>0?`🔥 <b style="color:#fb923c">x${m.toFixed(2)} XP combo</b> · ${s} perfect day${s>1?"s":""} in a row — every task pays more`:`Combo x1.00 — finish all 4 core tasks today to start a perfect-day multiplier`;
+}
+
+/* ================= v5: custom tasks ================= */
+function renderCustomTasks(){
+  const card=$("customTasksCard"),el=$("customTasks");if(!el)return;
+  if(!S.custom.length){card.style.display="none";return}
+  card.style.display="block";
+  const d=dayKey();
+  el.innerHTML=S.custom.map(t=>{
+    const on=!!(S.customLog[t.id]||{})[d];
+    return `<div class="ctrow ${on?"on":""}" onclick="toggleCustom('${t.id}')"><span class="cticon">${t.icon}</span><span class="ctname">${t.name}</span><span class="tiny">+${t.xp} XP</span><span class="ctcheck">${on?"✓":""}</span></div>`;
+  }).join("");
+}
+function toggleCustom(id){
+  const t=S.custom.find(x=>x.id===id);if(!t)return;
+  const d=dayKey();
+  const log=S.customLog[id]||(S.customLog[id]={});
+  const bonus=Math.round(t.xp*(comboMult()-1));
+  if(log[d]){delete log[d];awardXP(-(t.xp+bonus));awardCoins(-t.coins);sfx("bad");toast("↩ Reversed — "+(t.xp+bonus)+" XP · "+t.coins+" 🪙 withdrawn")}
+  else{log[d]=true;awardXP(t.xp+bonus);awardCoins(t.coins);sfx("done");toast(`${t.icon} +${t.xp+bonus} XP${bonus?" 🔥":""} · +${t.coins} 🪙`)}
+  save();renderHome();
+}
+function addCustomTask(){
+  const name=$("ctName").value.trim();
+  let icon=$("ctIcon").value.trim()||"⭐";
+  if(!name){toast("Name needed");return}
+  if(S.custom.length>=8){toast("Max 8 custom tasks — keep it focused");return}
+  S.custom.push({id:"c"+Date.now().toString(36),name,icon,xp:30,coins:10});
+  $("ctName").value="";$("ctIcon").value="";
+  save();renderCustomMgr();renderCustomTasks();toast("⭐ Task added");
+}
+function delCustomTask(id){
+  S.custom=S.custom.filter(t=>t.id!==id);
+  delete S.customLog[id];
+  save();renderCustomMgr();renderCustomTasks();
+}
+function renderCustomMgr(){
+  const el=$("customMgr");if(!el)return;
+  el.innerHTML=S.custom.length?S.custom.map(t=>
+    `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)"><span>${t.icon} ${t.name}</span><button class="vdel" style="position:static" onclick="delCustomTask('${t.id}')">✕</button></div>`).join("")
+    :'<span class="muted">No custom tasks yet — e.g. "🧹 Clean room", "📖 Read 10 pages".</span>';
+}
+
+/* ================= v5: weekly quests ================= */
+const QUEST_TEMPLATES=[
+ {m:"gym",lb:d=>`🏋️ Hit the gym ${d} days`,min:3,max:5,step:1},
+ {m:"video",lb:d=>`🎬 Upload ${d} videos`,min:4,max:6,step:1},
+ {m:"call",lb:d=>`📞 Call grandma ${d} days`,min:3,max:5,step:1},
+ {m:"waterDays",lb:d=>`💧 Hit water goal ${d} days`,min:4,max:6,step:1},
+ {m:"perfect",lb:d=>`🔥 ${d} perfect days`,min:2,max:4,step:1},
+ {m:"waterTotal",lb:d=>`🌊 Drink ${fmtN(d)} ml total`,min:12000,max:18000,step:1000}];
+function weekMonday(){const x=new Date();const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return dayKey(x)}
+function weekDays(){const mk=weekMonday();const start=new Date(mk+"T12:00:00");
+  return[...Array(7)].map((_,i)=>{const x=new Date(start);x.setDate(x.getDate()+i);return dayKey(x)})}
+function currentQuests(){
+  const wk=weekMonday();
+  if(S.quests.week!==wk){S.quests={week:wk,claimed:{}};save()}
+  const r=rng(hashStr(wk+"quests"));
+  const pool=QUEST_TEMPLATES.map((_,i)=>i).sort(()=>r()-.5).slice(0,3);
+  return pool.map(i=>{const t=QUEST_TEMPLATES[i];
+    const steps=Math.floor((t.max-t.min)/t.step)+1;
+    const target=t.min+Math.floor(r()*steps)*t.step;
+    return{m:t.m,target,label:t.lb(target)}});
+}
+function questProgress(m){
+  const days=weekDays().filter(k=>k<=dayKey());
+  if(m==="waterTotal")return days.reduce((a,k)=>a+(S.water.log[k]||0),0);
+  if(m==="waterDays")return days.filter(k=>(S.water.log[k]||0)>=S.water.goal).length;
+  if(m==="perfect")return days.filter(k=>S.tasks.gym[k]&&S.tasks.video[k]&&S.tasks.call[k]&&(S.water.log[k]||0)>=S.water.goal).length;
+  return days.filter(k=>S.tasks[m]&&S.tasks[m][k]).length;
+}
+function renderQuests(){
+  const el=$("questList");if(!el)return;
+  const defs=currentQuests();
+  el.innerHTML=defs.map((q,i)=>{
+    const p=questProgress(q.m);
+    const pct=Math.min(100,p/q.target*100);
+    const done=p>=q.target,claimed=!!S.quests.claimed[i];
+    return `<div class="qrow"><div class="row"><span style="font-size:13px">${q.label}</span><b>${m2s(p,q.m)}/${m2s(q.target,q.m)}</b></div>
+      <div class="xpbar" style="margin-top:7px"><i style="width:${pct}%"></i></div>
+      ${claimed?'<div class="tiny" style="margin-top:6px;color:#4ade80">✓ Claimed</div>':done?`<button class="btn white" style="margin-top:8px;padding:8px 14px" onclick="claimQuest(${i})">Claim +150 XP · +60 🪙</button>`:""}</div>`;
+  }).join("");
+  function m2s(v,m){return m==="waterTotal"?fmtN(v):v}
+}
+function claimQuest(i){
+  const defs=currentQuests();
+  const q=defs[i];if(!q)return;
+  if(S.quests.claimed[i]||questProgress(q.m)<q.target)return;
+  S.quests.claimed[i]=true;
+  awardXP(150);awardCoins(60);save();
+  sfx("level");confettiBurst(12);
+  toast("🏆 Quest complete! +150 XP · +60 🪙");
+  renderQuests();
+}
+
+/* ================= v5: achievements ================= */
+function totalCore(){return Object.keys(S.tasks.gym).length+Object.keys(S.tasks.video).length+Object.keys(S.tasks.call).length}
+function waterStreakNow(){
+  let s=0;
+  for(let i=0;;i++){const x=new Date();x.setDate(x.getDate()-i);const v=S.water.log[dayKey(x)]||0;
+    if(v>=S.water.goal)s++;else if(i===0)continue;else break;if(i>400)break}
+  return s;
+}
+function bestFapHours(){
+  let b=S.fap.best||0;
+  if(S.fap.start)b=Math.max(b,(Date.now()-S.fap.start)/36e5);
+  return b;
+}
+const ACH=[
+ {id:"first",i:"🌱",n:"First Step",d:"Complete your first task",c:()=>totalCore()>=1},
+ {id:"t100",i:"💯",n:"Century",d:"100 task completions",c:()=>totalCore()>=100},
+ {id:"t500",i:"🚀",n:"Machine",d:"500 task completions",c:()=>totalCore()>=500},
+ {id:"w7",i:"💧",n:"Hydrated Week",d:"7-day water streak",c:()=>waterStreakNow()>=7},
+ {id:"w30",i:"🌊",n:"Aqua Master",d:"30-day water streak",c:()=>waterStreakNow()>=30},
+ {id:"g30",i:"🏋️",n:"Iron 30",d:"30 gym days",c:()=>Object.keys(S.tasks.gym).length>=30},
+ {id:"c30",i:"❤️",n:"Golden Grandson",d:"30 calls",c:()=>Object.keys(S.tasks.call).length>=30},
+ {id:"v30",i:"🎬",n:"Creator Mode",d:"30 uploads",c:()=>Object.keys(S.tasks.video).length>=30},
+ {id:"f24",i:"⛓️",n:"Day One",d:"24h clean",c:()=>bestFapHours()>=24},
+ {id:"f7",i:"🧊",n:"Iceman",d:"7 days clean",c:()=>bestFapHours()>=168},
+ {id:"f30",i:"🗿",n:"Monk Mode",d:"30 days clean",c:()=>bestFapHours()>=720},
+ {id:"lgold",i:"🥇",n:"Golden Boy",d:"Reach Golden",c:()=>(S.maxXP||0)>=3000},
+ {id:"ldia",i:"💎",n:"Pressure",d:"Reach Diamond",c:()=>(S.maxXP||0)>=5000},
+ {id:"ladam",i:"👑",n:"ADAM",d:"Reach Adam",c:()=>(S.maxXP||0)>=20000},
+ {id:"p7",i:"🔥",n:"Perfect Week",d:"7 perfect days in a row",c:()=>comboStreak()>=7},
+ {id:"rich",i:"🪙",n:"Stacked",d:"Hold 1,000 coins",c:()=>S.coins>=1000}];
+function checkAchievements(){
+  let changed=false;
+  ACH.forEach(a=>{
+    if(!S.ach[a.id]&&a.c()){
+      S.ach[a.id]=dayKey();changed=true;
+      sfx("level");confettiBurst(10);
+      toast("🏅 Achievement: "+a.n);
+    }
+  });
+  if(changed)save();
+}
+function renderAchievements(){
+  const el=$("achGrid");if(!el)return;
+  checkAchievements();
+  const unlocked=ACH.filter(a=>S.ach[a.id]).length;
+  $("achCount").textContent=unlocked+"/"+ACH.length;
+  el.innerHTML=ACH.map(a=>{
+    const on=!!S.ach[a.id];
+    return `<div class="achb ${on?"unlocked":"lock"}" title="${a.d}${on?" · "+S.ach[a.id]:""}"><div class="ai">${a.i}</div><div class="an">${a.n}</div></div>`;
+  }).join("");
+}
+
+/* ================= v5: calendar ================= */
+let calCur=new Date(),calSel=null;
+function calShift(dir){calCur.setMonth(calCur.getMonth()+dir);renderCalendar()}
+function renderCalendar(){
+  const y=calCur.getFullYear(),mo=calCur.getMonth();
+  const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  $("calLabel").textContent=monthNames[mo]+" "+y;
+  const first=new Date(y,mo,1);
+  const pad=(first.getDay()+6)%7;
+  const daysIn=new Date(y,mo+1,0).getDate();
+  const today=dayKey();
+  let cells="";
+  for(let i=0;i<pad;i++)cells+='<span class="calc blank"></span>';
+  for(let d=1;d<=daysIn;d++){
+    const k=dayKey(new Date(y,mo,d,12));
+    const n=[!!S.tasks.gym[k],!!S.tasks.video[k],!!S.tasks.call[k],(S.water.log[k]||0)>=S.water.goal].filter(Boolean).length;
+    const col=["var(--s2)","#1f3a4d","#0e6ba8","#38bdf8","#bae6fd"][n];
+    const txcol=n>=3?"#000":"";
+    cells+=`<span class="calc ${k===calSel?"sel":""} ${k===today?"today":""}" style="background:${col};${txcol?"color:"+txcol:""}" onclick="selectCalDay('${k}')">${d}</span>`;
+  }
+  $("calGrid").innerHTML=cells;
+  if(calSel)renderCalDetail(calSel);
+}
+function selectCalDay(k){calSel=k;renderCalendar()}
+function renderCalDetail(k){
+  const h=S.history[k];
+  const rows=[];
+  rows.push(["💧 Water",fmtN(S.water.log[k]||0)+" / "+fmtN(S.water.goal)+" ml"]);
+  rows.push(["🏋️ Gym",S.tasks.gym[k]?"✓ done":"—"]);
+  rows.push(["🎬 Video",S.tasks.video[k]?"✓ done":"—"]);
+  rows.push(["📞 Call",S.tasks.call[k]?"✓ done":"—"]);
+  if(S.custom.length){const done=S.custom.filter(t=>(S.customLog[t.id]||{})[k]).length;rows.push(["⭐ Custom",done+"/"+S.custom.length])}
+  if(S.body.log[k]!=null)rows.push(["⚖️ Weight",S.body.log[k]+" kg"]);
+  if(h)rows.push(["📈 XP / 🪙 at day end",fmtN(h.xp)+" / "+fmtN(h.coins)]);
+  $("calDetail").innerHTML=`<b>${k}</b><hr>`+rows.map(([a,b])=>`<div class="row" style="padding:5px 0"><span class="muted">${a}</span><b>${b}</b></div>`).join("");
+}
+
+/* ================= v6: daily standing ================= */
+function dayScore(){
+  const d=dayKey();
+  const parts=[];let score=0;
+  const add=(name,icon,got,max)=>{parts.push({name,icon,got,max});score+=got};
+  add("Gym","🏋️",S.tasks.gym[d]?18:0,18);
+  add("Video","🎬",S.tasks.video[d]?18:0,18);
+  add("Call","📞",S.tasks.call[d]?18:0,18);
+  const wpct=Math.min(1,(S.water.log[d]||0)/S.water.goal);
+  add("Water","💧",Math.round(wpct*18),18);
+  if(S.custom.length){
+    const done=S.custom.filter(t=>(S.customLog[t.id]||{})[d]).length;
+    add("Custom","⭐",Math.round(done/S.custom.length*18),18);
+  }else{
+    add("Consistency","📈",comboStreak()>0?18:9,18);
+  }
+  add("Clean streak","⛓️",S.fap.start?10:0,10);
+  return{score:Math.min(100,score),parts};
+}
+function percentileFor(score){
+  return Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-(score-38)/13)))));
+}
+function standVerdictFor(pct){
+  if(pct>=97)return["TOP 1% ENERGY","Almost nobody had a day like yours."];
+  if(pct>=90)return["OUTLIER","You left the crowd behind today."];
+  if(pct>=75)return["AHEAD OF THE PACK","Better than most — keep pushing."];
+  if(pct>=55)return["ABOVE AVERAGE","Solid. The gap to outlier is small."];
+  if(pct>=40)return["THE CROWD","An average day. Average gets average results."];
+  if(pct>=20)return["BELOW THE LINE","Most people did more today."];
+  return["NPC DAY","Rock bottom is a foundation. Tomorrow counts double."];
+}
+let standTimers=[];
+function renderStanding(){
+  standTimers.forEach(t=>clearTimeout(t));standTimers=[];
+  const {score,parts}=dayScore();
+  const pct=percentileFor(score);
+  const [verdict,sub]=standVerdictFor(pct);
+  // ring + counter animation
+  const arc=$("ringArc"),num=$("standScore");
+  const CIRC=465;
+  arc.style.transition="none";arc.style.strokeDashoffset=CIRC;
+  num.textContent="0";
+  requestAnimationFrame(()=>{
+    const st=performance.now(),dur=1400;
+    const step=t=>{
+      const p=Math.min(1,(t-st)/dur),e=1-Math.pow(1-p,3);
+      num.textContent=Math.round(score*e);
+      arc.style.strokeDashoffset=CIRC-(CIRC*(score/100)*e);
+      if(p<1)requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  $("standVerdict").textContent=verdict;
+  $("standSub").textContent=sub;
+  $("crowdLabel").textContent="you beat "+pct+"%";
+  // crowd of 100
+  const meIdx=Math.max(0,Math.min(99,pct-1));
+  const r=rng(hashStr(dayKey()+"crowd"));
+  $("crowd").innerHTML=[...Array(100)].map((_,i)=>{
+    const rot=(r()*10-5).toFixed(1);
+    const cls=i===meIdx?"me":i<meIdx?"below":"above";
+    return `<span class="cfig ${cls}" style="rotate:${rot}deg">${i===meIdx?"🧍":"🧍"}</span>`;
+  }).join("");
+  document.querySelectorAll("#crowd .cfig").forEach((el,i)=>{
+    standTimers.push(setTimeout(()=>el.classList.add("in"),120+i*14));
+  });
+  // stats rows staggered
+  const d=dayKey();
+  const yesterday=(()=>{const x=new Date();x.setDate(x.getDate()-1);return dayKey(x)})();
+  const yh=S.history[yesterday];
+  const xpToday=yh?Math.max(0,S.xp-yh.xp):0;
+  const rows=parts.map(p=>`<div class="row standstat" style="padding:6px 0"><span class="muted">${p.icon} ${p.name}</span><b>${p.got}/${p.max}</b></div>`);
+  rows.push(`<div class="row standstat" style="padding:6px 0"><span class="muted">📈 XP gained today</span><b style="color:#4ade80">+${fmtN(xpToday)}</b></div>`);
+  $("standStats").innerHTML=rows.join("");
+  document.querySelectorAll("#standStats .standstat").forEach((el,i)=>{
+    standTimers.push(setTimeout(()=>el.classList.add("in"),400+i*110));
+  });
+  // improvement chips
+  const missing=parts.filter(p=>p.got<p.max).map(p=>({...p,gain:p.max-p.got})).sort((a,b)=>b.gain-a.gain);
+  $("standImprove").innerHTML=missing.length?missing.map(p=>
+    `<span class="improve-chip">${p.icon} ${p.name} <b>+${p.gain}%</b></span>`).join("")
+    :'<span style="color:#4ade80;font-weight:800">💯 Perfect day — nothing left on the table.</span>';
+  document.querySelectorAll("#standImprove .improve-chip").forEach((el,i)=>{
+    standTimers.push(setTimeout(()=>el.classList.add("in"),900+i*120));
+  });
+}
+
 /* ================= boot ================= */
 (async function boot(){
   if(S.roster&&S.roster[0]&&S.roster[0].p===undefined)S.roster=null;
   if(S.vault.photos.length&&typeof S.vault.photos[0]==="string")S.vault.photos=S.vault.photos.map(src=>({src,type:"img",folder:"General"}));
   if(!S.vault.folders)S.vault.folders=["General"];
   if(!S.vault.cur||!S.vault.folders.includes(S.vault.cur))S.vault.cur="General";
+  (async()=>{let changed=false;
+    for(const p of S.vault.photos){
+      if(p&&p.src&&!p.id){const id=newMediaId();
+        try{await MDB.put(id,p.src);mediaCache[id]=p.src;p.id=id;delete p.src;changed=true}catch(e){}}
+    }
+    if(changed){save()}
+  })();
+  S.maxXP=Math.max(S.maxXP||0,S.xp);
+  if(!S.quests)S.quests={week:"",claimed:{}};
+  if(!S.customLog)S.customLog={};
+  if(!S.custom)S.custom=[];
+  if(!S.ach)S.ach={};
   buildRoster(false);
   ensureDaily();
   snapshot();
@@ -1134,8 +1815,9 @@ function god(x,c){awardXP(x);awardCoins(c);save();toast("🕹 +"+fmtN(x)+" XP ·
   if(session){await pullRemote();renderHome()}
   else if(!S.settings.skippedLogin&&!store.get("ascend_state")){/* brand new */$("login").classList.add("active")}
   else if(!session&&!S.settings.skippedLogin){$("login").classList.add("active")}
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){ensureDaily();renderHome()}else pushRemote()});
-  setInterval(()=>{ensureDaily()},60000);
+  checkReminder();
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){ensureDaily();renderHome();checkReminder()}else pushRemote()});
+  setInterval(()=>{ensureDaily();checkReminder()},60000);
 })();
 </script>
 </body>

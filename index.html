@@ -350,6 +350,10 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
     <div class="card">
       <div class="row"><span class="tiny">Today</span><span class="tiny" id="todayDate"></span></div>
       <div id="todayList" style="margin-top:8px;font-size:12px;color:var(--tx2)"></div>
+      <div class="row" style="margin-top:14px"><span class="tiny">Today so far</span><b id="tvaTodayVal" style="font-size:12px;color:var(--gold)">0%</b></div>
+      <div class="racebar" style="height:10px"><i id="tvaToday" style="background:linear-gradient(90deg,#fbbf24,#fb923c)"></i></div>
+      <div class="row" style="margin-top:8px"><span class="tiny">Your 30-day average</span><b id="tvaAvgVal" style="font-size:12px" class="muted">0%</b></div>
+      <div class="racebar" style="height:10px"><i id="tvaAvg" style="background:#334155"></i></div>
       <button class="btn full ghost" style="margin-top:12px" onclick="show('standing')">🧍 Daily Standing — see where you rank today</button>
     </div>
   </div>
@@ -386,6 +390,13 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
     <div class="phead"><button class="back" onclick="show('home')">‹</button><span class="dot" style="background:var(--gym)"></span><h1>Gym</h1></div>
     <button class="bigtoggle" id="gymToggle" style="border-color:var(--gym);color:var(--gym)" onclick="toggleTask('gym')"><span class="ic">🏋️</span><span class="st">Not completed</span></button>
     <div class="weekdots" id="gymDots"></div>
+    <div class="card" style="margin-top:14px">
+      <div class="row"><span class="tiny">This month vs average person</span><span class="tiny" id="gymRaceTag"></span></div>
+      <div class="row" style="margin-top:10px"><span class="muted">You</span><b id="gymMonthVal" style="color:var(--gym)">0</b></div>
+      <div class="racebar"><i id="gymRaceYou" style="background:linear-gradient(90deg,#f97316,#fb923c)"></i></div>
+      <div class="row" style="margin-top:10px"><span class="muted">Average person</span><b class="muted">~5 gym days</b></div>
+      <div class="racebar"><i id="gymRaceAvg" style="background:#334155"></i></div>
+    </div>
     <div class="eyebrow">Transformation journey</div>
     <button class="btn full" onclick="document.getElementById('gymFile').click()">📷 Upload progress picture</button>
     <input type="file" id="gymFile" accept="image/*" style="display:none" onchange="addGymPhoto(this)">
@@ -408,6 +419,13 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
     <div class="phead"><button class="back" onclick="show('home')">‹</button><span class="dot" style="background:var(--video)"></span><h1>Video</h1></div>
     <button class="bigtoggle" id="videoToggle" style="border-color:var(--video);color:var(--video)" onclick="toggleTask('video')"><span class="ic">🎬</span><span class="st">Not uploaded</span></button>
     <div class="weekdots" id="videoDots"></div>
+    <div class="card" style="margin-top:14px">
+      <div class="row"><span class="tiny">Uploads this month vs average creator</span><span class="tiny" id="videoRaceTag"></span></div>
+      <div class="row" style="margin-top:10px"><span class="muted">You</span><b id="videoMonthVal" style="color:var(--video)">0</b></div>
+      <div class="racebar"><i id="videoRaceYou" style="background:linear-gradient(90deg,#dc2626,#f87171)"></i></div>
+      <div class="row" style="margin-top:10px"><span class="muted">Average creator</span><b class="muted">~4 uploads</b></div>
+      <div class="racebar"><i id="videoRaceAvg" style="background:#334155"></i></div>
+    </div>
     <div class="eyebrow">Channels</div>
     <div id="chanList"><div class="card muted">Add a YouTube API key + channel IDs in Settings to see live stats.</div></div>
     <button class="btn full ghost" style="margin-top:10px" onclick="loadChannels(true)">↻ Refresh stats</button>
@@ -418,6 +436,13 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
     <div class="phead"><button class="back" onclick="show('home')">‹</button><span class="dot" style="background:var(--call)"></span><h1>Call</h1></div>
     <button class="bigtoggle" id="callToggle" style="border-color:var(--call);color:var(--call)" onclick="toggleTask('call')"><span class="ic">📞</span><span class="st">Not completed</span></button>
     <div class="weekdots" id="callDots"></div>
+    <div class="card" style="margin-top:14px">
+      <div class="row"><span class="tiny">Calls this week vs average grandson</span><span class="tiny" id="callRaceTag"></span></div>
+      <div class="row" style="margin-top:10px"><span class="muted">You</span><b id="callWeekVal" style="color:var(--call)">0</b></div>
+      <div class="racebar"><i id="callRaceYou" style="background:linear-gradient(90deg,#16a34a,#4ade80)"></i></div>
+      <div class="row" style="margin-top:10px"><span class="muted">Average grandson</span><b class="muted">~1 call</b></div>
+      <div class="racebar"><i id="callRaceAvg" style="background:#334155"></i></div>
+    </div>
     <div class="card"><div class="row"><span class="muted">Call streak</span><b id="callStreak">0 days</b></div><hr><span class="muted">She's waiting to hear your voice. A short call counts.</span></div>
   </div>
 
@@ -473,11 +498,19 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
       <div class="stat"><span class="tiny">Perfect days (30d)</span><b id="anPerfect">0</b></div>
       <div class="stat"><span class="tiny">Completion rate (30d)</span><b id="anRate">0%</b></div>
     </div>
+    <div class="card" style="margin-top:10px">
+      <div class="row"><span class="tiny">XP gained · this week vs last week</span><span class="tiny" id="wowTag"></span></div>
+      <div class="row" style="margin-top:10px"><span class="muted">This week</span><b id="wowThisVal" style="color:#4ade80">0</b></div>
+      <div class="racebar"><i id="wowThis" style="background:linear-gradient(90deg,#16a34a,#4ade80)"></i></div>
+      <div class="row" style="margin-top:10px"><span class="muted">Last week</span><b id="wowLastVal" class="muted">0</b></div>
+      <div class="racebar"><i id="wowLast" style="background:#334155"></i></div>
+    </div>
     <div class="chartcard"><span class="tiny">XP progression · 30 days</span><canvas id="chXP"></canvas></div>
     <div class="chartcard"><span class="tiny">Daily XP gained · 14 days</span><canvas id="chXPd"></canvas></div>
     <div class="chartcard"><span class="tiny">Coin balance · 30 days</span><canvas id="chCoins"></canvas></div>
     <div class="chartcard"><span class="tiny">Water intake · 14 days vs goal</span><canvas id="chWater"></canvas></div>
     <div class="chartcard"><span class="tiny">Task completions · 30 days</span><canvas id="chTasks"></canvas></div>
+    <div class="chartcard"><span class="tiny">Consistency by weekday · avg core tasks (8 weeks)</span><canvas id="chDow"></canvas></div>
     <div class="chartcard"><span class="tiny">Consistency radar · 7d vs 30d</span><canvas id="chRadar"></canvas></div>
     <div class="chartcard"><span class="tiny">No-fap runs · duration (hours)</span><canvas id="chFap"></canvas></div>
     <div class="chartcard"><span class="tiny">Discipline heatmap · last 12 weeks</span><div id="heatmap"></div>
@@ -889,6 +922,11 @@ function renderHome(){
   const mxDone=(S.max.gum[d]?1:0)+(S.max.push[d]?1:0);items.push(`🗿 Max ${mxDone}/2`);
   if(S.custom.length){const done=S.custom.filter(t=>(S.customLog[t.id]||{})[d]).length;items.push(`⭐ Custom ${done}/${S.custom.length}`)}
   $("todayList").innerHTML=items.join(" &nbsp;·&nbsp; ");
+  const todayPct=completionPct(d);
+  let avgSum=0;for(let i=1;i<=30;i++){const x=new Date();x.setDate(x.getDate()-i);avgSum+=completionPct(dayKey(x))}
+  const avgPct=Math.round(avgSum/30);
+  $("tvaTodayVal").textContent=todayPct+"%";$("tvaAvgVal").textContent=avgPct+"%";
+  raceTo("tvaToday",todayPct);raceTo("tvaAvg",avgPct);
 }
 
 /* ================= water ================= */
@@ -947,7 +985,31 @@ function renderToggle(t){
     return `<i style="${S.tasks[t][k]?'background:currentColor;border-color:currentColor':''}" title="${k}"></i>`}).join("");
   dots.style.color=getComputedStyle(btn).borderColor;
   if(t==="call"){let s=0;for(let i=0;;i++){const x=new Date();x.setDate(x.getDate()-i);if(S.tasks.call[dayKey(x)])s++;else if(i===0)continue;else break;if(i>999)break}$("callStreak").textContent=s+" days"}
-  if(t==="gym")renderGymPhotos();
+  if(t==="gym"){
+    renderGymPhotos();
+    const md=monthDaysSoFar();
+    const you=md.filter(k=>S.tasks.gym[k]).length;
+    const AVG=5,scale=Math.max(you,AVG)*1.2;
+    countUp($("gymMonthVal"),you," days");
+    $("gymRaceTag").textContent=you>AVG?"outworking them 💪":you===0?"month just started":"average is ahead";
+    raceTo("gymRaceYou",you/scale*100);raceTo("gymRaceAvg",AVG/scale*100);
+  }
+  if(t==="video"){
+    const md=monthDaysSoFar();
+    const you=md.filter(k=>S.tasks.video[k]).length;
+    const AVG=4,scale=Math.max(you,AVG)*1.2;
+    countUp($("videoMonthVal"),you," uploads");
+    $("videoRaceTag").textContent=you>AVG?"out-shipping them 🚀":you===0?"month just started":"average creator leads";
+    raceTo("videoRaceYou",you/scale*100);raceTo("videoRaceAvg",AVG/scale*100);
+  }
+  if(t==="call"){
+    const wd=weekDaysOffset(0).filter(k=>k<=dayKey());
+    const you=wd.filter(k=>S.tasks.call[k]).length;
+    const scale=7;
+    countUp($("callWeekVal"),you," calls");
+    $("callRaceTag").textContent=you>1?"golden grandson ❤️":you===1?"tied with average":"she\'s waiting";
+    raceTo("callRaceYou",you/scale*100);raceTo("callRaceAvg",1/scale*100);
+  }
 }
 
 /* ================= gym photos ================= */
@@ -1047,6 +1109,12 @@ function renderAnalytics(){
   d30.forEach(k=>{const g=!!S.tasks.gym[k],v=!!S.tasks.video[k],c=!!S.tasks.call[k],w=(S.water.log[k]||0)>=S.water.goal;
     const n=[g,v,c,w].filter(Boolean).length;doneCt+=n;possible+=4;if(n===4)perfect++});
   countUp($("anPerfect"),perfect);countUp($("anRate"),Math.round(doneCt/possible*100),"%");
+  const thisWk=xpGainBetween(weekDaysOffset(0).filter(k=>k<=dayKey()));
+  const lastWk=xpGainBetween(weekDaysOffset(1));
+  countUp($("wowThisVal"),thisWk);countUp($("wowLastVal"),lastWk);
+  $("wowTag").textContent=thisWk>lastWk?"▲ trending up":thisWk<lastWk?"▼ behind last week":"even";
+  const wowScale=Math.max(thisWk,lastWk,1)*1.08;
+  raceTo("wowThis",thisWk/wowScale*100);raceTo("wowLast",lastWk/wowScale*100);
   const mk=(id,cfg)=>{if(!hasChart)return;try{charts.push(new Chart($(id),cfg))}catch(e){console.error(id,e)}};
   const labels30=d30.map(k=>k.slice(5));
   // XP line
@@ -1065,6 +1133,17 @@ function renderAnalytics(){
   mk("chTasks",{type:"bar",data:{labels:labels30,datasets:[ds("gym","#fb923c"),ds("video","#f87171"),ds("call","#4ade80"),
     {label:"water",data:d30.map(k=>(S.water.log[k]||0)>=S.water.goal?1:0),backgroundColor:"#38bdf8",stack:"s",borderRadius:3}]},
     options:Object.assign(base(true),{scales:{x:{stacked:true,grid:GRID,ticks:TICKS},y:{stacked:true,grid:GRID,ticks:TICKS,max:4}}})});
+  // weekday consistency (8 weeks)
+  const dowSum=[0,0,0,0,0,0,0],dowCt=[0,0,0,0,0,0,0];
+  lastDays(56).forEach(k=>{
+    const dow=(new Date(k+"T12:00:00").getDay()+6)%7;
+    const n=[!!S.tasks.gym[k],!!S.tasks.video[k],!!S.tasks.call[k],(S.water.log[k]||0)>=S.water.goal].filter(Boolean).length;
+    dowSum[dow]+=n;dowCt[dow]++;
+  });
+  const dowAvg=dowSum.map((s,i)=>dowCt[i]?+(s/dowCt[i]).toFixed(2):0);
+  const bestD=dowAvg.indexOf(Math.max(...dowAvg)),worstD=dowAvg.indexOf(Math.min(...dowAvg));
+  mk("chDow",{type:"bar",data:{labels:["Mo","Tu","We","Th","Fr","Sa","Su"],datasets:[{data:dowAvg,backgroundColor:dowAvg.map((_,i)=>i===bestD?"#4ade80":i===worstD?"#f87171":"#64748b"),borderRadius:6}]},
+    options:Object.assign(base(),{scales:{x:{grid:GRID,ticks:TICKS},y:{grid:GRID,ticks:TICKS,max:4}}})});
   // Radar
   const rate=(t,days)=>days.filter(k=>t==="water"?(S.water.log[k]||0)>=S.water.goal:S.tasks[t][k]).length/days.length*100;
   const d7=lastDays(7);
@@ -1112,7 +1191,14 @@ function renderRivalCard(){
     S.rival.beatenLeague=S.rosterLeague;awardXP(80);awardCoins(30);save();confettiBurst();
     toast("🎯 You passed "+P.n+"! +80 XP · +30 🪙");
   }
-  el.innerHTML=`<div class="rival-row"><img class="pav" src="${avUrl(S.rival.p)}" onerror="this.outerHTML='<span class=&quot;pav me-av&quot;>👤</span>'"><div style="flex:1"><b>${P.n}</b><div class="tiny">${P.h}</div></div><div style="text-align:right"><div class="rival-gap ${ahead?"ahead":"behind"}">${ahead?"+":""}${fmtN(gap)} XP</div><div class="tiny">${ahead?"you\'re ahead":"to catch up"}</div></div></div><button class="btn full ghost" style="margin-top:12px" onclick="clearRival()">Remove rival</button>`;
+  el.innerHTML=`<div class="rival-row"><img class="pav" src="${avUrl(S.rival.p)}" onerror="this.outerHTML='<span class=&quot;pav me-av&quot;>👤</span>'"><div style="flex:1"><b>${P.n}</b><div class="tiny">${P.h}</div></div><div style="text-align:right"><div class="rival-gap ${ahead?"ahead":"behind"}">${ahead?"+":""}${fmtN(gap)} XP</div><div class="tiny">${ahead?"you\'re ahead":"to catch up"}</div></div></div>
+    <div class="row" style="margin-top:12px"><span class="muted">You</span><b>${fmtN(S.xp)}</b></div>
+    <div class="racebar"><i id="rvYou" style="background:linear-gradient(90deg,#e2e8f0,#fff)"></i></div>
+    <div class="row" style="margin-top:8px"><span class="muted">${P.n.split(" ")[0]}</span><b class="muted">${fmtN(rxp)}</b></div>
+    <div class="racebar"><i id="rvThem" style="background:#334155"></i></div>
+    <button class="btn full ghost" style="margin-top:12px" onclick="clearRival()">Remove rival</button>`;
+  const scale=Math.max(S.xp,rxp)*1.06||1;
+  raceTo("rvYou",S.xp/scale*100);raceTo("rvThem",rxp/scale*100);
 }
 function clearRival(){S.rival={p:null,beatenLeague:-1};save();renderRivalCard()}
 
@@ -1890,6 +1976,28 @@ function renderFapCrowd(){
   el.innerHTML=[...Array(10)].map((_,i)=>
     `<span class="pf ${i<dimCount?"dim":i===dimCount?"me":"grey"}" style="text-shadow:${i===dimCount?"0 0 14px var(--fap),0 0 26px var(--fap)":"none"}">${i===dimCount?"🧍":"🧍"}</span>`).join("");
   document.querySelectorAll("#fapCrowd .pf").forEach((e2,i)=>setTimeout(()=>e2.classList.add("in"),100+i*60));
+}
+
+/* ================= v8: comparison helpers ================= */
+function raceTo(id,pct){const el=$(id);if(!el)return;
+  el.style.transition="none";el.style.width="0%";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition="";el.style.width=Math.min(100,Math.max(0,pct))+"%"}));
+}
+function monthDaysSoFar(){const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  const n=new Date(y,m+1,0).getDate();const today=dayKey();
+  return[...Array(n)].map((_,i)=>dayKey(new Date(y,m,i+1,12))).filter(k=>k<=today)}
+function weekDaysOffset(off){const mk=weekMonday();const start=new Date(mk+"T12:00:00");start.setDate(start.getDate()-7*off);
+  return[...Array(7)].map((_,i)=>{const x=new Date(start);x.setDate(x.getDate()+i);return dayKey(x)})}
+function xpGainBetween(days){let g=0,prev=null;
+  days.forEach(k=>{const h=S.history[k];if(!h)return;if(prev!=null)g+=Math.max(0,h.xp-prev);prev=h.xp});
+  return g}
+function completionPct(k){
+  let total=6,done=0;
+  if(S.tasks.gym[k])done++;if(S.tasks.video[k])done++;if(S.tasks.call[k])done++;
+  if((S.water.log[k]||0)>=S.water.goal)done++;
+  if(S.max.gum[k])done++;if(S.max.push[k])done++;
+  if(S.custom.length){total+=S.custom.length;S.custom.forEach(t=>{if((S.customLog[t.id]||{})[k])done++})}
+  return Math.round(done/total*100);
 }
 
 /* ================= boot ================= */

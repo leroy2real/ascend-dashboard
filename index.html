@@ -13,7 +13,7 @@
   --bg:#000; --s1:#0b0b0d; --s2:#121216; --bd:#1e1e26; --bd2:#2c2c36;
   --tx:#f2f2f5; --tx2:#8b8b96; --tx3:#55555f;
   --water:#38bdf8; --gym:#fb923c; --video:#f87171; --call:#4ade80; --fap:#c084fc;
-  --gold:#fbbf24; --white:#ffffff;
+  --gold:#fbbf24; --white:#ffffff; --max:#2dd4bf;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -62,10 +62,11 @@ hr{border:0;border-top:1px solid var(--bd);margin:12px 0}
 .tbtn .lb{font-size:9px;letter-spacing:.15em;text-transform:uppercase;font-weight:700}
 .tbtn.done::after{content:"✓";position:absolute;top:-2px;right:-2px;width:20px;height:20px;border-radius:50%;background:#fff;color:#000;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .tb-water{left:138px;top:10px;border-color:var(--water);color:var(--water);box-shadow:0 0 24px -8px var(--water)}
-.tb-gym{left:259px;top:98px;border-color:var(--gym);color:var(--gym);box-shadow:0 0 24px -8px var(--gym)}
-.tb-video{left:213px;top:241px;border-color:var(--video);color:var(--video);box-shadow:0 0 24px -8px var(--video)}
-.tb-call{left:62px;top:241px;border-color:var(--call);color:var(--call);box-shadow:0 0 24px -8px var(--call)}
-.tb-fap{left:16px;top:98px;border-color:var(--fap);color:var(--fap);box-shadow:0 0 24px -8px var(--fap)}
+.tb-gym{left:249px;top:74px;border-color:var(--gym);color:var(--gym);box-shadow:0 0 24px -8px var(--gym)}
+.tb-video{left:249px;top:202px;border-color:var(--video);color:var(--video);box-shadow:0 0 24px -8px var(--video)}
+.tb-call{left:138px;top:266px;border-color:var(--call);color:var(--call);box-shadow:0 0 24px -8px var(--call)}
+.tb-fap{left:27px;top:202px;border-color:var(--fap);color:var(--fap);box-shadow:0 0 24px -8px var(--fap)}
+.tb-max{left:27px;top:74px;border-color:var(--max);color:var(--max);box-shadow:0 0 24px -8px var(--max)}
 #centerBtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:132px;height:132px;border-radius:50%;background:#000;border:2px solid #fff;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;box-shadow:0 0 40px -12px #fff;transition:transform .15s ease}
 #centerBtn:active{transform:translate(-50%,-50%) scale(.94)}
 #centerBtn .ic{font-size:30px}
@@ -288,6 +289,26 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
 .improve-chip.in{opacity:1;transform:none}
 .standstat{opacity:0;transform:translateX(-8px);transition:all .45s}
 .standstat.in{opacity:1;transform:none}
+
+/* ---------- v7: max page, pyramid, race bars, fap percentile ---------- */
+.maxrow{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.maxrow:last-child{border-bottom:0}
+.maxrow .mi{font-size:26px;width:36px;text-align:center}
+.maxrow .mn{flex:1}
+.maxrow .mn b{display:block}
+.maxrow .weekdots{justify-content:flex-start;margin-top:5px}
+.maxcheck{width:30px;height:30px;border-radius:50%;border:2px solid var(--bd2);display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .25s}
+.maxrow.on .maxcheck{background:var(--max);border-color:var(--max);color:#000;font-weight:800}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:14px}
+.pyr-row{display:flex;gap:5px}
+.pf{font-size:17px;opacity:0;transform:scale(.5) translateY(8px);transition:all .35s cubic-bezier(.2,1.4,.4,1)}
+.pf.in{opacity:1;transform:none}
+.pf.dim{filter:grayscale(1) brightness(.32)}
+.pf.grey{filter:grayscale(1) brightness(.7)}
+.pf.me{filter:none;animation:mepulse 1.8s ease-in-out infinite;text-shadow:0 0 16px var(--max),0 0 30px var(--max)}
+.racebar{height:16px;border-radius:99px;background:var(--s2);overflow:hidden;margin-top:6px}
+.racebar i{display:block;height:100%;width:0;transition:width 1.3s cubic-bezier(.2,.8,.2,1);border-radius:99px}
+.fapcrowd{display:flex;gap:6px;justify-content:center;font-size:22px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -315,6 +336,7 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
       <div class="tbtn tb-video" id="hb-video" onclick="show('video')"><span class="ic">🎬</span><span class="lb">Video</span></div>
       <div class="tbtn tb-call" id="hb-call" onclick="show('call')"><span class="ic">📞</span><span class="lb">Call</span></div>
       <div class="tbtn tb-fap" id="hb-fap" onclick="show('fap')"><span class="ic">⛓️</span><span class="lb">Fap</span></div>
+      <div class="tbtn tb-max" id="hb-max" onclick="show('max')"><span class="ic">🗿</span><span class="lb">Max</span></div>
       <div id="centerBtn" onclick="show('analytics')"><span class="ic">📊</span><span class="lb">ANALYTICS</span></div>
     </div>
     <div class="card" id="customTasksCard" style="display:none">
@@ -350,6 +372,13 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
       <button class="wbtn" onclick="addWater(-250)" style="border-color:var(--bd2);color:var(--tx2)">−250<small>undo</small></button>
     </div>
     <div class="card" style="margin-top:14px"><div class="row"><span class="muted">7-day average</span><b id="waterAvg">0 ml</b></div><hr><div class="row"><span class="muted">Goal streak</span><b id="waterStreak">0 days</b></div></div>
+    <div class="card" style="margin-top:10px">
+      <div class="row"><span class="tiny">You vs the average human</span><span class="tiny" id="wRaceTag"></span></div>
+      <div class="row" style="margin-top:10px"><span class="muted">You</span><b id="wRaceYouVal">0 ml</b></div>
+      <div class="racebar"><i id="wRaceYou" style="background:linear-gradient(90deg,#0ea5e9,#38bdf8)"></i></div>
+      <div class="row" style="margin-top:10px"><span class="muted">Average person</span><b class="muted">~1,500 ml</b></div>
+      <div class="racebar"><i id="wRaceAvg" style="background:#334155"></i></div>
+    </div>
   </div>
 
   <!-- GYM -->
@@ -409,8 +438,29 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
       <div class="stat"><span class="tiny">Earned this run</span><b id="fapEarned">0 XP</b></div>
     </div>
     <div class="card" style="margin-top:10px"><span class="tiny">Rate</span><div class="muted" style="margin-top:4px">+5 XP and +2 🪙 per clean hour, credited live. Relapsing banks the run into history and resets the clock.</div></div>
+    <div class="card" style="margin-top:10px">
+      <div class="row"><span class="tiny">Streak percentile</span><span class="tiny">vs typical guys</span></div>
+      <div style="text-align:center;margin-top:8px"><b style="font-size:30px;color:var(--fap)">Top <span id="fapPctNum">—</span>%</b></div>
+      <div class="fapcrowd" id="fapCrowd"></div>
+      <div class="tiny" style="text-align:center;margin-top:8px">Greyed figures: streaks you've already outlasted.</div>
+    </div>
     <div class="eyebrow">History</div>
     <div class="card" id="fapHistory"><span class="muted">No runs yet.</span></div>
+  </div>
+
+  <!-- MAX -->
+  <div class="screen" id="scr-max">
+    <div class="phead"><button class="back" onclick="show('home')">‹</button><span class="dot" style="background:var(--max)"></span><h1>Max</h1></div>
+    <div class="card" style="margin-top:12px">
+      <div class="maxrow" id="mr-gum" onclick="toggleMax('gum')"><span class="mi">🍬</span><span class="mn"><b>Chewing Gum</b><div class="weekdots" id="gumDots"></div></span><span class="tiny">+25 XP</span><span class="maxcheck" id="mc-gum"></span></div>
+      <div class="maxrow" id="mr-push" onclick="toggleMax('push')"><span class="mi">💪</span><span class="mn"><b>Pushups</b><div class="weekdots" id="pushDots"></div></span><span class="tiny">+25 XP</span><span class="maxcheck" id="mc-push"></span></div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div class="row"><span class="tiny">The pyramid</span><span class="tiny" id="pyrLabel"></span></div>
+      <div class="pyr" id="pyrGrid"></div>
+      <div class="row" style="margin-top:12px"><span class="muted">Current Max streak</span><b id="maxStreakVal" style="color:var(--max)">0 days</b></div>
+      <div class="tiny" style="margin-top:6px">Both tasks done = a Max day. Consecutive Max days climb you up the pyramid: 3d, 7d, 14d, 30d, 60d to reach the apex.</div>
+    </div>
   </div>
 
   <!-- ANALYTICS -->
@@ -445,11 +495,6 @@ code.sql{display:block;white-space:pre-wrap;background:var(--s2);border:1px soli
       <div class="stat"><span class="tiny">Best day</span><b id="rcBest">—</b></div>
       <div class="stat"><span class="tiny">Toughest day</span><b id="rcWorst">—</b></div>
       <div class="stat"><span class="tiny">League movement</span><b id="rcLeague">—</b></div>
-    </div>
-    <div class="chartcard" style="margin-top:10px"><canvas id="rcCanvas" width="640" height="800" style="width:100%;height:auto;border-radius:16px;display:block"></canvas></div>
-    <div class="btnrow">
-      <button class="btn white full" onclick="shareRecap()">📤 Share</button>
-      <button class="btn full" onclick="downloadRecap()">⬇ Save image</button>
     </div>
   </div>
 
@@ -718,6 +763,7 @@ function defaultState(){return{
   reminders:{enabled:false,lastPromptDay:"",dismissedDay:""},
   rival:{p:null,beatenLeague:-1},
   body:{log:{}},
+  max:{gum:{},push:{}},
   custom:[],customLog:{},
   quests:{week:"",claimed:{}},
   ach:{},maxXP:0,
@@ -766,6 +812,7 @@ function ensureDaily(){
     if(!S.tasks.call[k])missed++;
     let cMissed=0;
     (S.custom||[]).forEach(t=>{if(!(S.customLog[t.id]||{})[k])cMissed++});
+    if(S.max){if(!S.max.gum[k])cMissed++;if(!S.max.push[k])cMissed++}
     if(missed>0||cMissed>0){S.xp=Math.max(0,S.xp-missed*25-cMissed*15);lostDays++}
     // AI progress for that day
     if(S.roster)S.roster.forEach(a=>{const r=rng(hashStr(a.n+k));a.xp+=40+Math.floor(r()*120)});
@@ -810,6 +857,7 @@ function show(s){
   if(s==="recap")renderRecap();
   if(s==="calendar")renderCalendar();
   if(s==="standing")renderStanding();
+  if(s==="max")renderMax();
 }
 
 /* ================= top bar / home ================= */
@@ -830,6 +878,7 @@ function renderHome(){
   const w=S.water.log[d]||0;
   document.querySelector(".tb-water").classList.toggle("done",w>=S.water.goal);
   $("hb-fap").classList.toggle("done",!!S.fap.start);
+  $("hb-max").classList.toggle("done",!!(S.max.gum[d]&&S.max.push[d]));
   renderStreakBanner();renderCombo();renderCustomTasks();renderQuests();checkAchievements();
   const items=[
     `💧 ${w}/${S.water.goal} ml`,
@@ -837,6 +886,7 @@ function renderHome(){
     `🎬 Video ${S.tasks.video[d]?"✓":"—"}`,
     `📞 Call ${S.tasks.call[d]?"✓":"—"}`,
     `⛓️ Streak ${S.fap.start?"running":"stopped"}`];
+  const mxDone=(S.max.gum[d]?1:0)+(S.max.push[d]?1:0);items.push(`🗿 Max ${mxDone}/2`);
   if(S.custom.length){const done=S.custom.filter(t=>(S.customLog[t.id]||{})[d]).length;items.push(`⭐ Custom ${done}/${S.custom.length}`)}
   $("todayList").innerHTML=items.join(" &nbsp;·&nbsp; ");
 }
@@ -851,6 +901,15 @@ function renderWater(){
   $("waterAvg").textContent=fmtN(Math.round(days.reduce((a,b)=>a+b,0)/7))+" ml";
   let streak=0;for(let i=0;;i++){const x=new Date();x.setDate(x.getDate()-i);const v=S.water.log[dayKey(x)]||0;if(v>=S.water.goal)streak++;else if(i===0)continue;else break;if(i>365)break}
   $("waterStreak").textContent=streak+" days";
+  const AVG=1500,scale=Math.max(S.water.goal,AVG,w)*1.08;
+  $("wRaceYouVal").textContent=fmtN(w)+" ml";
+  $("wRaceTag").textContent=w>=AVG?"ahead of the average 💪":w>0?"the average is out-drinking you":"race hasn\'t started";
+  const yb=$("wRaceYou"),ab=$("wRaceAvg");
+  yb.style.transition="none";ab.style.transition="none";yb.style.width="0%";ab.style.width="0%";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    yb.style.transition="";ab.style.transition="";
+    yb.style.width=(w/scale*100)+"%";ab.style.width=(AVG/scale*100)+"%";
+  }));
 }
 function addWater(ml,ev){
   const d=dayKey();
@@ -928,8 +987,10 @@ function renderFap(){
     if(shouldXP>S.fap.creditedXP){awardXP(shouldXP-S.fap.creditedXP);S.fap.creditedXP=shouldXP;save()}
     if(shouldC>S.fap.creditedCoins){awardCoins(shouldC-S.fap.creditedCoins);S.fap.creditedCoins=shouldC;save()}
     $("fapEarned").textContent=S.fap.creditedXP+" XP · "+S.fap.creditedCoins+" 🪙";
+    const pn=$("fapPctNum");if(pn){const v=100-fapPercentile(ms/36e5);if(pn.textContent!=String(v))pn.textContent=v}
   };
   tick();fapInt=setInterval(tick,1000);
+  renderFapCrowd();
   $("fapHistory").innerHTML=S.fap.history.length?S.fap.history.slice().reverse().map(h=>
     `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--bd)"><span class="muted">${dayKey(h.start)} → ${dayKey(h.end)}</span><b style="color:var(--fap)">${fmtHours(h.hours)}</b></div>`).join(""):'<span class="muted">No runs yet.</span>';
 }
@@ -1368,6 +1429,8 @@ function renderStreakBanner(){
   if(!S.tasks.gym[d])missing.push("gym");
   if(!S.tasks.video[d])missing.push("video");
   if(!S.tasks.call[d])missing.push("call");
+  if(!S.max.gum[d])missing.push("chewing gum");
+  if(!S.max.push[d])missing.push("pushups");
   (S.custom||[]).forEach(t=>{if(!(S.customLog[t.id]||{})[d])missing.push(t.name)});
   const hour=new Date().getHours();
   if(missing.length===0||hour<18||S.reminders.dismissedDay===d){el.style.display="none";return}
@@ -1441,45 +1504,6 @@ function renderRecap(){
   $("rcBest").textContent=r.best?r.best.k.slice(5)+" ("+r.best.n+"/4)":"—";
   $("rcWorst").textContent=r.worst?r.worst.k.slice(5)+" ("+r.worst.n+"/4)":"—";
   $("rcLeague").textContent=r.startLeague===r.curLeague?r.curLeague:r.startLeague+" → "+r.curLeague;
-  drawRecapCard(r);
-}
-function drawRecapCard(r){
-  const c=$("rcCanvas"),ctx=c.getContext("2d");
-  const W=c.width,H=c.height;
-  ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle="#1e1e26";ctx.lineWidth=2;ctx.strokeRect(1,1,W-2,H-2);
-  ctx.fillStyle="#8b8b96";ctx.font="700 20px ui-monospace,monospace";ctx.textAlign="center";
-  ctx.fillText("A S C / / E N D",W/2,70);
-  ctx.fillStyle="#fff";ctx.font="800 44px ui-monospace,monospace";
-  ctx.fillText("WEEKLY RECAP",W/2,130);
-  const li=leagueIdx(S.xp),L=LEAGUES[li];
-  ctx.font="90px ui-monospace,monospace";ctx.fillText(L.i,W/2,260);
-  ctx.fillStyle="#8b8b96";ctx.font="700 16px ui-monospace,monospace";
-  ctx.fillText(L.n.toUpperCase()+" LEAGUE",W/2,300);
-  const rows=[["XP GAINED","+"+fmtN(r.xpGained),"#4ade80"],["TOTAL XP",fmtN(S.xp),"#fff"],["COINS",fmtN(S.coins),"#fbbf24"],
-    ["BEST DAY",r.best?r.best.k.slice(5)+" · "+r.best.n+"/4":"—","#38bdf8"],["LEAGUE",r.startLeague===r.curLeague?r.curLeague:r.startLeague+" → "+r.curLeague,"#c084fc"]];
-  let y=380;
-  rows.forEach(([label,val,col])=>{
-    ctx.textAlign="left";ctx.fillStyle="#8b8b96";ctx.font="600 15px ui-monospace,monospace";ctx.fillText(label,60,y);
-    ctx.textAlign="right";ctx.fillStyle=col;ctx.font="800 22px ui-monospace,monospace";ctx.fillText(val,W-60,y+4);
-    ctx.strokeStyle="#1e1e26";ctx.beginPath();ctx.moveTo(60,y+22);ctx.lineTo(W-60,y+22);ctx.stroke();
-    y+=64;
-  });
-  ctx.textAlign="center";ctx.fillStyle="#55555f";ctx.font="600 13px ui-monospace,monospace";
-  ctx.fillText(dayKey(),W/2,H-40);
-}
-function shareRecap(){
-  const c=$("rcCanvas");
-  c.toBlob(async blob=>{
-    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([blob],"ascend-recap.png",{type:"image/png"})]})){
-      try{await navigator.share({files:[new File([blob],"ascend-recap.png",{type:"image/png"})],title:"ASCEND Weekly Recap"});return}catch(e){}
-    }
-    downloadRecap();
-  });
-}
-function downloadRecap(){
-  const c=$("rcCanvas");
-  const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="ascend-recap-"+dayKey()+".png";a.click();
 }
 
 /* ================= v5: sound & haptics ================= */
@@ -1697,6 +1721,7 @@ function renderCalDetail(k){
   rows.push(["🏋️ Gym",S.tasks.gym[k]?"✓ done":"—"]);
   rows.push(["🎬 Video",S.tasks.video[k]?"✓ done":"—"]);
   rows.push(["📞 Call",S.tasks.call[k]?"✓ done":"—"]);
+  rows.push(["🗿 Max",((S.max.gum[k]?1:0)+(S.max.push[k]?1:0))+"/2"]);
   if(S.custom.length){const done=S.custom.filter(t=>(S.customLog[t.id]||{})[k]).length;rows.push(["⭐ Custom",done+"/"+S.custom.length])}
   if(S.body.log[k]!=null)rows.push(["⚖️ Weight",S.body.log[k]+" kg"]);
   if(h)rows.push(["📈 XP / 🪙 at day end",fmtN(h.xp)+" / "+fmtN(h.coins)]);
@@ -1719,6 +1744,8 @@ function dayScore(){
   }else{
     add("Consistency","📈",comboStreak()>0?18:9,18);
   }
+  const mx=(S.max.gum[d]?1:0)+(S.max.push[d]?1:0);
+  add("Max","🗿",mx*9,18);
   add("Clean streak","⛓️",S.fap.start?10:0,10);
   return{score:Math.min(100,score),parts};
 }
@@ -1790,6 +1817,81 @@ function renderStanding(){
   });
 }
 
+/* ================= v7: max page + comparison visuals ================= */
+const MAX_META={gum:{name:"Chewing Gum",icon:"🍬",xp:25,coins:10},push:{name:"Pushups",icon:"💪",xp:25,coins:10}};
+function toggleMax(k){
+  const m=MAX_META[k],d=dayKey();
+  const bonus=Math.round(m.xp*(comboMult()-1));
+  if(S.max[k][d]){delete S.max[k][d];awardXP(-(m.xp+bonus));awardCoins(-m.coins);sfx("bad");toast("↩ Reversed — "+(m.xp+bonus)+" XP · "+m.coins+" 🪙 withdrawn")}
+  else{S.max[k][d]=true;awardXP(m.xp+bonus);awardCoins(m.coins);sfx("done");toast(`${m.icon} +${m.xp+bonus} XP${bonus?" 🔥":""} · +${m.coins} 🪙`)}
+  save();renderMax();renderHome();
+}
+function maxStreak(){
+  let s=0;
+  const today=dayKey();
+  const both=k=>S.max.gum[k]&&S.max.push[k];
+  let i=both(today)?0:1;
+  for(;;i++){const x=new Date();x.setDate(x.getDate()-i);const k=dayKey(x);
+    if(both(k))s++;else break;
+    if(i>400)break}
+  return s;
+}
+let pyrTimers=[];
+function renderMax(){
+  const d=dayKey();
+  ["gum","push"].forEach(k=>{
+    $("mr-"+k).classList.toggle("on",!!S.max[k][d]);
+    $("mc-"+k).textContent=S.max[k][d]?"✓":"";
+    $(k+"Dots").innerHTML=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-(6-i));const kk=dayKey(x);
+      return `<i style="${S.max[k][kk]?'background:var(--max);border-color:var(--max)':''}" title="${kk}"></i>`}).join("");
+  });
+  const s=maxStreak();
+  $("maxStreakVal").textContent=s+" day"+(s===1?"":"s");
+  // pyramid
+  pyrTimers.forEach(t=>clearTimeout(t));pyrTimers=[];
+  const tiers=[0,3,7,14,30,60];
+  let level=0;tiers.forEach((t,i)=>{if(s>=t)level=i});
+  if(s===0)level=0;
+  const pcts=[50,30,15,7,3,1];
+  $("pyrLabel").textContent="top "+pcts[level]+"%";
+  const rowSizes=[1,2,3,5,8,13]; // apex first
+  const meRowFromTop=5-level;
+  const r=rng(hashStr(dayKey()+"pyr"));
+  $("pyrGrid").innerHTML=rowSizes.map((n,rowIdx)=>{
+    const cells=[...Array(n)].map((_,ci)=>{
+      const isMe=rowIdx===meRowFromTop&&ci===Math.floor(n/2);
+      const cls=isMe?"me":rowIdx>meRowFromTop?"dim":"grey";
+      return `<span class="pf ${cls}" style="rotate:${(r()*8-4).toFixed(1)}deg">${isMe?"🗿":"🧍"}</span>`;
+    }).join("");
+    return `<div class="pyr-row">${cells}</div>`;
+  }).join("");
+  // animate bottom-up
+  const rows=[...document.querySelectorAll("#pyrGrid .pyr-row")].reverse();
+  let delay=100;
+  rows.forEach(row=>{
+    [...row.children].forEach(el=>{
+      pyrTimers.push(setTimeout(()=>el.classList.add("in"),delay));
+      delay+=28;
+    });
+    delay+=60;
+  });
+}
+function fapPercentile(hours){
+  // returns "top X" value: lower is better
+  const pct=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-(hours-72)/48)))));
+  return pct;
+}
+function renderFapCrowd(){
+  const el=$("fapCrowd");if(!el)return;
+  const hours=S.fap.start?(Date.now()-S.fap.start)/36e5:0;
+  const beat=fapPercentile(hours);
+  $("fapPctNum").textContent=100-beat;
+  const dimCount=Math.round(beat/10);
+  el.innerHTML=[...Array(10)].map((_,i)=>
+    `<span class="pf ${i<dimCount?"dim":i===dimCount?"me":"grey"}" style="text-shadow:${i===dimCount?"0 0 14px var(--fap),0 0 26px var(--fap)":"none"}">${i===dimCount?"🧍":"🧍"}</span>`).join("");
+  document.querySelectorAll("#fapCrowd .pf").forEach((e2,i)=>setTimeout(()=>e2.classList.add("in"),100+i*60));
+}
+
 /* ================= boot ================= */
 (async function boot(){
   if(S.roster&&S.roster[0]&&S.roster[0].p===undefined)S.roster=null;
@@ -1808,6 +1910,7 @@ function renderStanding(){
   if(!S.customLog)S.customLog={};
   if(!S.custom)S.custom=[];
   if(!S.ach)S.ach={};
+  if(!S.max)S.max={gum:{},push:{}};
   buildRoster(false);
   ensureDaily();
   snapshot();
